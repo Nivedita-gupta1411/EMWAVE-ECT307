@@ -1,0 +1,3833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Precision Waveguide Studio | 60-30-10 Scientific RF Analyzer</title>
+  <meta name="description" content="Precision microwave engineering analyzer for air-filled rectangular waveguides with 60-30-10 scientific design system, 3D metallic cavity, and custom DSA engine.">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Modern Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. 60-30-10 BALANCED MODERN SCIENTIFIC DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      /* 60% Base Canvas & Foundation */
+      --bg-base: #f1f5f9;               /* Cool Mist Gray */
+      --bg-sidebar: #b7c3df;            /* Subtle Slate Tint */
+      --bg-header: #7b10f4;
+      --bg-inset: #e2e8f0;              /* Subtle track / well */
+      --grid-dot: #cbd5e1;
+
+      /* 30% Content Surfaces (Pure Crisp White) */
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border-subtle: #e2e8f0;         /* 1px clean slate border */
+      --border-focus: #c7d2fe;          /* Indigo ring tint */
+      --border-elevated: #cbd5e1;
+      
+      /* Diffused Soft Shadows (Linear / Stripe style) */
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.03);
+      --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+
+      /* Typography Hierarchy */
+      --text-main: #0f172a;             /* Rich Charcoal Ink */
+      --text-muted: #475569;            /* Steel Slate */
+      --text-dim: #64748b;              /* Muted Slate */
+
+      /* 10% Unified UI & Functional Accents (Clean & Restrained) */
+      --indigo: #4f46e5;                /* Primary UI Accent */
+      --indigo-hover: #4338ca;
+      --indigo-subtle: #eef2ff;         /* Soft Indigo Wash */
+      --indigo-border: #c7d2fe;
+
+      --teal: #0d9488;                  /* Secondary / Active Propagating */
+      --teal-hover: #0f766e;
+      --teal-subtle: #f0fdfa;           /* Soft Mint Wash */
+      --teal-border: #99f6e4;
+
+      --rose: #be123c;                  /* Evanescent / Cutoff Warning */
+      --rose-subtle: #fff1f2;           /* Soft Rose Wash */
+      --rose-border: #fecdd3;
+
+      --violet: #7c3aed;                /* Degeneracy Indicator */
+      --violet-subtle: #f5f3ff;
+      --violet-border: #ddd6fe;
+
+      /* Physical Waveguide Cavity (STRICTLY inside the 3D Canvas) */
+      --copper-body: #b45309;
+      --copper-bright: #d97706;
+      --copper-highlight: #fef3c7;
+      --copper-shadow: #78350f;
+
+      /* Vectors inside 3D Studio */
+      --vec-e: #2563eb;                 /* Royal Blue E-Field */
+      --vec-h: #d97706;                 /* Warm Amber H-Field */
+      --vec-s: #0d9488;                 /* Poynting Vector S */
+
+      /* Typography & Radius Scales */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;                /* Consistent 16px on major cards */
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Dark Mode Theme Tokens */
+    body.dark-mode {
+      --bg-base: #0b0f19;
+      --bg-sidebar: #0f172a;
+      --bg-header: #111827;
+      --bg-inset: #1e293b;
+      --grid-dot: #1e293b;
+
+      --bg-card: #141d30;
+      --bg-card-hover: #1e293b;
+      --border-subtle: #243046;
+      --border-focus: #6366f1;
+      --border-elevated: #334155;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-elevated: 0 10px 25px rgba(0, 0, 0, 0.5);
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --indigo-subtle: rgba(99, 102, 241, 0.12);
+      --indigo-border: rgba(99, 102, 241, 0.35);
+
+      --teal: #2dd4bf;
+      --teal-hover: #14b8a6;
+      --teal-subtle: rgba(45, 212, 191, 0.12);
+      --teal-border: rgba(45, 212, 191, 0.35);
+
+      --rose: #fb7185;
+      --rose-subtle: rgba(251, 113, 133, 0.12);
+      --rose-border: rgba(251, 113, 133, 0.35);
+
+      --violet: #a78bfa;
+      --violet-subtle: rgba(167, 139, 250, 0.12);
+      --violet-border: rgba(167, 139, 250, 0.35);
+
+      --vec-e: #60a5fa;
+      --vec-h: #fbbf24;
+      --vec-s: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      /* Subtle engineering dot matrix background */
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* ==========================================================================
+       2. TOP APP HEADER & INSTRUMENT CONTROLS
+       ========================================================================== */
+    header.app-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-hover));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: #ffffff;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-titles h1 span.edition-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--indigo-subtle);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+
+    .brand-titles p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 4-Page Navigation Switcher Bar */
+    .page-nav-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .page-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 15px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .page-nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    body.dark-mode .page-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .page-nav-btn.active {
+      color: var(--indigo);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--indigo-border);
+      font-weight: 700;
+    }
+
+    .header-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Light/Dark Mode Switcher Pill */
+    .theme-toggle-btn {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .badge-chip {
+      background: var(--teal-subtle);
+      border: 1px solid var(--teal-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      background: var(--teal);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--teal);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-header:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    /* ==========================================================================
+       3. APP SHELL CONTAINER (280px SIDEBAR + MAIN WORKSPACE)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      height: calc(100vh - var(--header-h, 61px));
+      overflow: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    /* ==========================================================================
+       4. FIXED LEFT CONTROL SIDEBAR (60% BASE HUE: SUBTLE SLATE TINT #F8FAFC)
+       ========================================================================== */
+    aside.control-sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-preset span.name {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .btn-preset span.details {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .btn-preset:hover {
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+
+    .btn-preset.active {
+      background: var(--indigo-subtle);
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 1px var(--indigo);
+    }
+
+    .btn-preset.active span.name {
+      color: var(--indigo);
+    }
+
+    /* Form Inputs */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    label span.hint {
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"], select, input[type="text"] {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    input[type="number"]:focus, select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 10px;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    /* Operating Frequency Slider Card */
+    .freq-slider-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .freq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-hover));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-action:hover {
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .sidebar-meta-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .sidebar-meta-box strong {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       5. MAIN FULL-SCREEN PAGES CONTAINER (30% SURFACES & 20px GAPS)
+       ========================================================================== */
+    main.workspace-pages {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px 28px;
+      background: transparent;
+      gap: 20px;
+    }
+
+    .app-page {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    .app-page.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       6. PAGE 1: OVERVIEW & MODE SPECTRUM
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-elevated);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .kpi-card.indigo::before { background: var(--indigo); }
+    .kpi-card.teal::before { background: var(--teal); }
+    .kpi-card.amber::before { background: var(--copper-bright); }
+    .kpi-card.violet::before { background: var(--violet); }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .mode-progress-bar {
+      height: 6px;
+      width: 100%;
+      background: var(--bg-inset);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .mode-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--teal));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Cutoff Spectrum Ruler */
+    .spectrum-ruler-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .spectrum-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .spectrum-header strong {
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .bandwidth-tag {
+      background: var(--teal-subtle);
+      border: 1px solid var(--teal-border);
+      color: var(--teal);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .spectrum-bar-container {
+      position: relative;
+      height: 48px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .single-mode-highlight-zone {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: rgba(13, 148, 136, 0.12);
+      border-left: 2px solid var(--teal);
+      border-right: 2px solid var(--teal);
+      pointer-events: none;
+    }
+
+    .spectrum-op-marker {
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: var(--rose);
+      box-shadow: 0 0 6px var(--rose);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .spectrum-op-tag {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      background: var(--rose);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 12;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .spectrum-mode-pin {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      height: 70%;
+      background: var(--indigo);
+      pointer-events: none;
+    }
+
+    .spectrum-mode-pin.dominant {
+      background: var(--teal);
+      width: 2px;
+      height: 100%;
+    }
+
+    .spectrum-mode-label {
+      position: absolute;
+      bottom: 2px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Highlights 2-Column Row */
+    .highlights-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .highlights-row { grid-template-columns: 1fr; }
+    }
+
+    .callout-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .callout-box h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-chip {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-chip:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-subtle);
+      transform: translateY(-1px);
+    }
+
+    .mode-chip .chip-name {
+      font-weight: 700;
+      color: var(--indigo);
+    }
+
+    .mode-chip .chip-fc {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    .degen-tag {
+      background: var(--violet-subtle);
+      border: 1px solid var(--violet-border);
+      color: var(--violet);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    /* Table Toolbar & Zero-Overflow Data Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-group input {
+      padding-left: 32px;
+      height: 36px;
+      width: 170px;
+      font-size: 0.8rem;
+    }
+
+    .search-input-group svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      fill: var(--text-dim);
+    }
+
+    .filter-btn {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      height: 36px;
+      padding: 0 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-subtle);
+    }
+
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      width: 100%;
+      box-shadow: var(--shadow-card);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+
+    table.data-table th {
+      background: var(--bg-base);
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.72rem;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    table.data-table tbody tr:hover td {
+      background: var(--bg-card-hover);
+    }
+
+    table.data-table tbody tr.selected-row td {
+      background: var(--indigo-subtle);
+      border-color: var(--indigo-border);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--font-sans);
+    }
+
+    .status-pill.propagating {
+      background: var(--teal-subtle);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .status-pill.evanescent {
+      background: var(--rose-subtle);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .btn-table-action {
+      background: var(--indigo-subtle);
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-table-action:hover {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       7. PAGE 2: 3D METALLIC COPPER CAVITY & 2D RF FIELD STUDIO
+       ========================================================================== */
+    .studio-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .studio-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-base);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .studio-controls-left, .studio-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-toggle.active {
+      background: var(--indigo);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-anim-play {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-anim-play:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    /* Dual Studio Canvases: 60% Left (3D Copper Cavity) + 40% Right (2D Heatmap) */
+    .studio-canvases-grid {
+      display: grid;
+      grid-template-columns: 60% 40%;
+      gap: 20px;
+      min-height: 480px;
+    }
+
+    @media (max-width: 1024px) {
+      .studio-canvases-grid {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+    }
+
+    .canvas-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+
+    body.dark-mode .canvas-card {
+      background: #0f172a;
+    }
+
+    .canvas-card-header {
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 420px;
+    }
+
+    .canvas-body canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .studio-footer-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      background: var(--bg-base);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       8. PAGE 3: DISPERSION & IMPEDANCE ANALYTICS
+       ========================================================================== */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .plots-grid { grid-template-columns: 1fr; }
+    }
+
+    .plot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .plot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .plot-header h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 420px;
+      width: 100%;
+    }
+
+    .physics-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .physics-summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .physics-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .physics-card h4 {
+      font-size: 0.85rem;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .physics-card p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       9. PAGE 4: DSA VISUALIZER & LAB REPORT
+       ========================================================================== */
+    .dsa-visualizer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .dsa-viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dsa-bars-container {
+      position: relative;
+      height: 220px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-end;
+      padding: 14px 18px;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .dsa-bar {
+      flex: 1;
+      min-width: 28px;
+      background: linear-gradient(180deg, var(--indigo), #3730a3);
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 2px;
+      transition: height 0.3s ease, background 0.3s ease;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dsa-bar.highlight-mid {
+      background: linear-gradient(180deg, var(--teal), var(--teal-hover));
+      box-shadow: 0 0 12px var(--teal);
+    }
+
+    .dsa-bar span.bar-fc {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      color: #ffffff;
+      transform: rotate(-90deg);
+      margin-top: 14px;
+      font-weight: 600;
+    }
+
+    .dsa-bar span.bar-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: auto;
+    }
+
+    .dsa-step-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .docs-grid { grid-template-columns: 1fr; }
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .doc-card h3 {
+      font-size: 0.88rem;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    pre.code-block {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-main);
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .report-banner-card {
+      background: linear-gradient(135deg, var(--indigo-subtle), var(--teal-subtle));
+      border: 1px solid var(--indigo-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .report-banner-title h3 {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .report-banner-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    /* ==========================================================================
+       RESPONSIVE + RESET + PARAMETRIC 3D LAB ADDITIONS
+       ========================================================================== */
+    .app-shell { grid-template-columns: 280px minmax(0, 1fr); }
+    main.workspace-pages { min-width: 0; }
+    .app-page > * { min-width: 0; max-width: 100%; }
+    @media (min-width: 1025px) { body { height: 100vh; height: 100dvh; overflow: hidden; } .app-shell { min-height: 0; flex: 1 1 auto; } aside.control-sidebar, main.workspace-pages { min-height: 0; } }
+    .dsa-visualizer-card { overflow: hidden; }
+    .doc-card, .plot-card, .physics-card, .callout-box { min-width: 0; }
+    @media (max-width: 960px) { .docs-grid, .plots-grid, .physics-summary-grid, .highlights-row { grid-template-columns: minmax(0, 1fr); } }
+    .drawer-toggle, .drawer-close, .drawer-backdrop { display: none; }
+    .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sidebar-head strong { font-size: 0.86rem; color: var(--text-main); }
+    .btn-reset { background: var(--indigo-subtle); border: 1px solid var(--indigo-border); color: var(--indigo); font-weight: 700; font-size: 0.76rem; padding: 7px 12px; border-radius: var(--radius-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition); white-space: nowrap; }
+    .btn-reset:hover { background: var(--indigo); color: #fff; }
+    .btn-reset.done { background: var(--teal-subtle); border-color: var(--teal-border); color: var(--teal); }
+    input[type="range"]:focus-visible, button:focus-visible, canvas:focus-visible, select:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+    .dim-slider { display: grid; grid-template-columns: 22px 1fr 52px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 6px; }
+    .dim-slider output { text-align: right; color: var(--text-main); font-weight: 700; }
+
+    /* Lab control row */
+    .lab-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; align-items: end; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 18px; }
+    .lab-panel .dim-slider { margin: 0; grid-template-columns: auto 1fr 64px; }
+    .lab-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .lab-group > span { font-size: 0.7rem; font-weight: 700; color: var(--text-dim); }
+    .lab-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lab-chips .filter-btn { height: 30px; padding: 0 10px; font-size: 0.74rem; }
+    .lab-chips .filter-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .cam-bar { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 20px); z-index: 2; }
+    .cam-bar button { background: var(--bg-card); border: 1px solid var(--border-elevated); color: var(--text-main); font-size: 0.74rem; font-weight: 700; min-width: 32px; height: 32px; padding: 0 10px; border-radius: var(--radius-sm); cursor: pointer; box-shadow: var(--shadow-sm); }
+    .cam-bar button:hover { border-color: var(--indigo); color: var(--indigo); }
+    .lab-badge { position: absolute; left: 10px; top: 10px; z-index: 2; max-width: calc(100% - 20px); font-size: 0.74rem; font-weight: 700; font-family: var(--font-mono); padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--teal-border); background: var(--teal-subtle); color: var(--teal); }
+    .lab-badge.evan { border-color: var(--rose-border); background: var(--rose-subtle); color: var(--rose); }
+    .canvas-body { height: clamp(340px, 38vw, 540px); min-height: 0; flex: none; }
+    .canvas-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #cavity3DCanvas { touch-action: none; cursor: grab; }
+    #cavity3DCanvas:active { cursor: grabbing; }
+    .studio-canvases-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; }
+    .canvas-card { min-width: 0; }
+    .readout-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .readout-card { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 12px; min-width: 0; }
+    .readout-card small { display: block; font-size: 0.68rem; color: var(--text-dim); font-weight: 700; }
+    .readout-card b { font-family: var(--font-mono); font-size: 0.92rem; color: var(--text-main); overflow-wrap: anywhere; }
+    .studio-footer-status { flex-wrap: wrap; gap: 8px; }
+    .chart-box { position: relative; min-height: 280px; }
+
+    /* Tables: horizontal scroll + sticky # and Mode columns */
+    table.data-table { min-width: 900px; }
+    table.data-table th:nth-child(-n+2), table.data-table td:nth-child(-n+2) { position: sticky; z-index: 2; background: var(--bg-card); }
+    table.data-table th:nth-child(1), table.data-table td:nth-child(1) { left: 0; min-width: 44px; }
+    table.data-table th:nth-child(2), table.data-table td:nth-child(2) { left: 44px; box-shadow: 2px 0 0 var(--border-subtle); }
+    table.data-table th:nth-child(-n+2) { background: var(--bg-inset); z-index: 3; }
+    table.data-table tbody tr.selected-row td:nth-child(-n+2) { background: linear-gradient(var(--indigo-subtle), var(--indigo-subtle)), var(--bg-card); }
+    .search-inputs { flex-wrap: wrap; }
+    .table-toolbar { flex-wrap: wrap; gap: 10px; }
+    .dsa-bars-container, pre.code-block { overflow-x: auto; }
+    .spectrum-header, .report-banner-card, .dsa-viz-header { flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      header.app-header { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+      .page-nav-bar { order: 3; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .header-quick-actions { flex-wrap: wrap; gap: 8px; }
+      .drawer-toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--indigo); color: #fff; border: none; font-weight: 700; font-size: 0.78rem; padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; }
+      aside.control-sidebar { position: fixed; z-index: 220; top: 0; left: 0; bottom: 0; width: min(320px, 90vw); transform: translateX(-102%); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--shadow-elevated); }
+      body.drawer-open aside.control-sidebar { transform: none; }
+      .drawer-close { display: inline-flex; background: transparent; border: 1px solid var(--border-elevated); border-radius: var(--radius-sm); width: 30px; height: 30px; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); }
+      .drawer-backdrop { position: fixed; inset: 0; z-index: 210; background: rgba(15, 23, 42, 0.45); }
+      body.drawer-open .drawer-backdrop { display: block; }
+      main.workspace-pages { padding: 18px; overflow: visible; }
+      .studio-canvases-grid { grid-template-columns: minmax(0, 1fr); }
+      .readout-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1360px) { .brand-titles p { display: none; } .page-nav-btn { padding: 7px 10px; } header.app-header { flex-wrap: wrap; gap: 8px 14px; } .header-quick-actions { gap: 8px; } }
+    @media (max-width: 640px) { .brand-titles h1 { white-space: normal; font-size: 1rem; flex-wrap: wrap; } }
+    @media (max-width: 640px) {
+      main.workspace-pages { padding: 12px; gap: 14px; }
+      .studio-panel { padding: 12px; }
+      .studio-toolbar { padding: 10px; }
+      .toggle-group { flex-wrap: wrap; }
+      .canvas-body { height: clamp(300px, 88vw, 440px); }
+      .readout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cam-bar button { height: 28px; min-width: 28px; padding: 0 8px; font-size: 0.68rem; }
+      .brand-titles p, #themeToggleText { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* ==========================================================================
+       v3 UPGRADE: GLOBAL OVERFLOW GUARD, MOBILE HEADER/DRAWER, SPECTRUM, 3D STUDIO, DIELECTRIC
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    body { overflow-x: clip; }              /* clip (not a scroll container) keeps the sticky header working */
+    img, svg, canvas, video { max-width: 100%; }
+
+    .title-full { display: inline; }
+    .brand-short, .tab-short, .lbl-short, .btn-header-reset { display: none; }
+    .drawer-toggle, .drawer-close, .drawer-backdrop { display: none; }
+
+    .bandwidth-indicator { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; max-width: 100%; font-size: 0.8rem; color: var(--text-muted); }
+    .bandwidth-tag { white-space: normal; max-width: 100%; height: auto; overflow-wrap: anywhere; line-height: 1.35; }
+
+    /* ---- Dual-track spectrum analyzer ---- */
+    .spectrum-ruler-card { min-width: 0; overflow: hidden; }
+    .spec-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .spec-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .lg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .lg-bar { width: 10px; height: 12px; border-radius: 2px; display: inline-block; background: rgba(16, 185, 129, 0.28); border: 1px solid #10b981; }
+    .lg-line { width: 2px; height: 13px; border-radius: 1px; display: inline-block; background: #be123c; box-shadow: 0 0 5px #be123c; }
+    .spectrum-stage { position: relative; width: 100%; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .spectrum-stage canvas { display: block; width: 100%; height: 300px; cursor: crosshair; touch-action: pan-y; }
+    .spec-tip { position: absolute; z-index: 5; display: none; pointer-events: none; max-width: 280px; padding: 6px 10px; border-radius: 8px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-elevated); box-shadow: var(--shadow-elevated); font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.5; white-space: nowrap; }
+    .spec-note { font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); min-height: 1em; }
+    table.data-table tbody tr.spec-hl td { background: rgba(79, 70, 229, 0.18) !important; }
+    table.data-table tbody tr.spec-hl td:first-child { box-shadow: inset 3px 0 0 var(--indigo); }
+
+    /* ---- Dielectric controls ---- */
+    .eps-info { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); line-height: 1.5; }
+    input[type="number"].invalid { border-color: var(--rose) !important; box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.12) !important; }
+
+    /* ---- Full-width 3D Studio ---- */
+    .studio-canvases-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .canvas-card.canvas-card-full { grid-column: 1 / -1; }
+    .canvas-body { height: clamp(440px, 52vw, 720px); }
+    .hud-stack { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(100% - 20px); pointer-events: none; }
+    .hud-stack .lab-badge { position: static; max-width: 100%; }
+    .medium-badge { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-elevated); background: var(--bg-card); color: var(--text-muted); max-width: 100%; overflow-wrap: anywhere; }
+    .medium-badge.diel { border-color: rgba(99, 102, 241, 0.55); background: rgba(99, 102, 241, 0.12); color: var(--indigo); }
+
+    /* ---- Tablet / Mobile (<= 900px) ---- */
+    @media (max-width: 900px) {
+      header.app-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+      .brand-group { order: 1; flex: 1 1 0; min-width: 0; gap: 8px; }
+      .header-quick-actions { order: 2; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 100%; }
+      .page-nav-bar { order: 3; flex: 0 0 100%; width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .page-nav-bar::-webkit-scrollbar { display: none; }
+      .page-nav-btn { padding: 8px 6px; font-size: 12px; line-height: 1.15; justify-content: center; text-align: center; white-space: normal; min-width: 0; border: 1px solid transparent; }
+      .page-nav-btn.active { border-color: var(--indigo-border); }
+      .page-nav-btn svg { display: none; }
+      .tab-full { display: none; } .tab-short { display: inline; }
+
+      .brand-icon, .brand-titles p, .badge-chip, #themeToggleText { display: none; }
+      .brand-titles { min-width: 0; }
+      .brand-titles h1 { font-size: 0.9rem; line-height: 1.15; white-space: normal; flex-wrap: wrap; }
+      .title-full { display: none; } .brand-short { display: inline; }
+      .drawer-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 7px 10px; font-size: 0.76rem; white-space: nowrap; }
+      .theme-toggle-btn { padding: 6px 10px; min-height: 32px; }
+      .btn-header { padding: 6px 10px; min-height: 32px; font-size: 0.76rem; }
+      .btn-header svg { display: none; }
+      .lbl-full { display: none; } .lbl-short { display: inline; }
+      .btn-header-reset { display: inline-flex; }
+
+      .app-shell { display: block; height: auto; overflow: visible; }
+      aside.control-sidebar { position: fixed; top: 0; left: 0; bottom: auto; height: 100vh; height: 100dvh; width: min(320px, 88vw); z-index: 1000; transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: none; }
+      body.drawer-open aside.control-sidebar { transform: translateX(0); box-shadow: 0 0 40px rgba(15, 23, 42, 0.35); }
+      .drawer-close { display: inline-flex; order: 2; }
+      .sidebar-head strong { order: 1; flex: 1 1 auto; }
+      .sidebar-head .btn-reset { order: 3; }
+      .drawer-backdrop { position: fixed; inset: 0; z-index: 990; background: rgba(15, 23, 42, 0.4); display: none; }
+      body.drawer-open .drawer-backdrop { display: block; }
+      body.drawer-open { overflow: hidden; }
+      main.workspace-pages { width: 100%; max-width: 100%; padding: 12px; overflow: visible; }
+
+      .kpi-grid, .studio-grid, .charts-grid, .plots-grid, .physics-summary-grid, .docs-grid, .highlights-row, .studio-canvases-grid { grid-template-columns: 1fr; }
+      .spec-legend { justify-content: flex-start; }
+      .spectrum-header { align-items: flex-start; }
+      .readout-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .canvas-body { height: clamp(320px, 96vw, 500px); }
+      .edition-pill { display: none; }
+      .readout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spectrum-ruler-card { padding: 14px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP HEADER & 4-PAGE SWITCHER BAR
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="brand-group">
+      <button class="drawer-toggle" id="btnDrawer" aria-expanded="false" aria-controls="controlSidebar" onclick="toggleDrawer()">&#9776; Controls</button>
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="brand-titles">
+        <h1><span class="title-full">Precision Waveguide Studio</span><span class="brand-short">Waveguide Studio</span> <span class="edition-pill">ECT-307</span></h1>
+        <p>ECT 307 Microwave Engineering | IIIT Kota &bull; Modern Scientific Architecture</p>
+      </div>
+    </div>
+    
+    <!-- Prominent Top Page Switcher Bar -->
+    <nav class="page-nav-bar">
+      <button class="page-nav-btn active" id="navBtnPage1" onclick="switchAppPage('page1', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+        <span class="tab-full">Overview & Spectrum</span><span class="tab-short">Overview</span>
+      </button>
+      <button class="page-nav-btn" id="navBtnPage2" onclick="switchAppPage('page2', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span class="tab-full">3D Waveguide Studio</span><span class="tab-short">3D Studio</span>
+      </button>
+      <button class="page-nav-btn" id="navBtnPage3" onclick="switchAppPage('page3', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+        <span class="tab-full">Dispersion & Analytics</span><span class="tab-short">Analytics</span>
+      </button>
+      <button class="page-nav-btn" id="navBtnPage4" onclick="switchAppPage('page4', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+        <span class="tab-full">DSA Visualizer & Report</span><span class="tab-short">DSA & Report</span>
+      </button>
+    </nav>
+
+    <div class="header-quick-actions">
+      <!-- Light / Dark Mode Toggle Pill -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleThemeMode()">
+        <span id="themeToggleIcon">&#9728;</span>
+        <span id="themeToggleText">Light Studio</span>
+      </button>
+
+      <div class="badge-chip">
+        <span class="dot-live"></span>
+        <span>Simulation Active</span>
+      </div>
+      <button class="btn-header" onclick="openPrintLabReport()" aria-label="Print PDF report">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+        <span class="lbl-full">Print PDF Report</span><span class="lbl-short">PDF</span>
+      </button>
+      <button class="btn-header btn-header-reset" onclick="resetDefaults()" aria-label="Reset defaults">&#8634; Reset</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       APPLICATION SHELL (SIDEBAR + 4 WORKSPACE PAGES)
+       ======================================================================== -->
+  <div class="app-shell">
+    <div class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    
+    <!-- FIXED 280px LEFT CONTROL SIDEBAR -->
+    <aside class="control-sidebar" id="controlSidebar">
+      <div class="sidebar-head"><strong>Waveguide Controls</strong><button class="btn-reset" onclick="resetDefaults()">&#8634; Reset Defaults</button><button class="drawer-close" aria-label="Close controls" onclick="toggleDrawer(false)">&#10005;</button></div>
+      
+      <!-- Waveguide Presets -->
+      <div>
+        <div class="sidebar-section-title">
+          <span>Waveguide Presets</span>
+          <span style="font-size:0.68rem; color:var(--indigo); font-weight:700;">One-Click</span>
+        </div>
+        <div class="presets-grid">
+          <button class="btn-preset active" onclick="loadPreset('WR90', this)">
+            <span class="name">WR-90 (X)</span>
+            <span class="details">22.86 &times; 10.16 mm</span>
+          </button>
+          <button class="btn-preset" onclick="loadPreset('WR62', this)">
+            <span class="name">WR-62 (Ku)</span>
+            <span class="details">15.80 &times; 7.90 mm</span>
+          </button>
+          <button class="btn-preset" onclick="loadPreset('WR42', this)">
+            <span class="name">WR-42 (K)</span>
+            <span class="details">10.67 &times; 4.32 mm</span>
+          </button>
+          <button class="btn-preset" onclick="loadPreset('SQUARE', this)">
+            <span class="name">Square Guide</span>
+            <span class="details">20.00 &times; 20.00 mm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Geometry Inputs -->
+      <div>
+        <div class="sidebar-section-title">Cavity Dimensions</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputA">Broad 'a' <span class="hint">width</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="inputA" data-dim="a" value="22.86" step="0.01" min="1.0" oninput="setDim('a',this.value,this)">
+              <span class="input-unit">mm</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inputB">Narrow 'b' <span class="hint">height</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="inputB" data-dim="b" value="10.16" step="0.01" min="1.0" oninput="setDim('b',this.value,this)">
+              <span class="input-unit">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-slider"><span>a</span><input type="range" data-dim="a" min="5" max="50" step="0.01" value="22.86" aria-label="Broad wall a" oninput="setDim('a',this.value,this)"><output data-dim-out="a">22.86</output></div>
+        <div class="dim-slider"><span>b</span><input type="range" data-dim="b" min="2" max="50" step="0.01" value="10.16" aria-label="Narrow wall b" oninput="setDim('b',this.value,this)"><output data-dim-out="b">10.16</output></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputMMax">Index m_max <span class="hint">0..5</span></label>
+            <select id="inputMMax" onchange="onParameterChange()">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inputNMax">Index n_max <span class="hint">0..5</span></label>
+            <select id="inputNMax" onchange="onParameterChange()">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dielectric Fill Material -->
+      <div>
+        <div class="sidebar-section-title">
+          <span>Dielectric Fill Material</span>
+          <span style="font-size:0.68rem; color:var(--indigo); font-weight:700; text-transform:none;">&epsilon;<sub>r</sub> &bull; &mu;<sub>r</sub> = 1</span>
+        </div>
+        <div class="form-group">
+          <label for="selectDielectric">Material</label>
+          <select id="selectDielectric" onchange="onMaterialChange(this.value)">
+            <option value="air" selected>Air / Vacuum (Default)</option>
+            <option value="ptfe">PTFE / Teflon</option>
+            <option value="pe">Polyethylene (PE)</option>
+            <option value="ps">Polystyrene</option>
+            <option value="fr4">FR-4 Epoxy</option>
+            <option value="alumina">Alumina (99.5% Ceramic)</option>
+            <option value="custom">Custom Material</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <label for="inputEpsR">Relative Permittivity <span class="hint">&epsilon;r &ge; 1.00</span></label>
+          <div class="input-wrapper">
+            <input type="number" id="inputEpsR" value="1.00" min="1" max="1000" step="0.01" inputmode="decimal" aria-label="Relative permittivity" oninput="onEpsInput(this.value)" onblur="onEpsBlur()">
+            <span class="input-unit">&epsilon;r</span>
+          </div>
+        </div>
+        <div class="eps-info" id="epsInfo">v = c/&radic;&epsilon;r = 3.000 &times; 10<sup>8</sup> m/s</div>
+      </div>
+
+      <!-- Synchronized Frequency Slider + Number Box -->
+      <div class="freq-slider-card">
+        <div class="freq-header">
+          <label for="freqNumber" style="font-weight:700; color:var(--text-main);">Operating Freq (f)</label>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" id="freqNumber" min="1.0" max="40.0" step="0.1" value="10.0" style="width:70px; padding:3px 6px; text-align:right; font-weight:700; color:var(--indigo);" oninput="onFreqNumber(this.value)">
+            <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">GHz</span>
+          </div>
+        </div>
+        <input type="range" id="freqSlider" min="1.0" max="40.0" step="0.1" value="10.0" oninput="onFreqSlider(this.value)">
+        <div class="slider-ticks">
+          <span>1 GHz</span>
+          <span>10 GHz</span>
+          <span>20 GHz</span>
+          <span>30 GHz</span>
+          <span>40 GHz</span>
+        </div>
+      </div>
+
+      <div class="sidebar-meta-box">
+        <div style="font-weight:700; color:var(--indigo); margin-bottom:4px;">Electromagnetic Specs</div>
+        <div>Dielectric fill: <strong id="specMedium">Air / Vacuum (&epsilon;r = 1.00)</strong></div>
+        <div>Light velocity, <em>c</em>: <strong>3.00 &times; 10<sup>8</sup> m/s</strong></div>
+        <div>Medium velocity, c/&radic;&epsilon;r: <strong id="specVel">3.000 &times; 10<sup>8</sup> m/s</strong></div>
+        <div>Free space &eta;<sub>0</sub>: <strong>376.73 &Omega;</strong></div>
+        <div>Medium &eta; = &eta;<sub>0</sub>/&radic;&epsilon;r: <strong id="specEta">376.73 &Omega;</strong></div>
+        <div>Degeneracy &epsilon;: <strong>10<sup>-6</sup> GHz</strong></div>
+      </div>
+
+    </aside>
+
+    <!-- SPACIOUS MAIN WORKSPACE WITH 4 DEDICATED FULL-SCREEN PAGES -->
+    <main class="workspace-pages">
+
+      <!-- ====================================================================
+           PAGE 1: OVERVIEW & MODE SPECTRUM
+           ==================================================================== -->
+      <section id="page1" class="app-page active">
+        
+        <!-- Top Row: 4 Spacious KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card indigo">
+            <div class="kpi-label">Dominant Mode</div>
+            <div class="kpi-value" id="kpiDominantMode">TE10</div>
+            <div class="kpi-sub" id="kpiDominantFc">fc = 6.5617 GHz</div>
+            <div class="kpi-sub" id="kpiMedium" style="margin-top:2px; font-family:var(--font-mono); font-size:0.7rem;">Medium: Air / Vacuum (&epsilon;r = 1.00)</div>
+          </div>
+
+          <div class="kpi-card teal">
+            <div class="kpi-label">Active / Total Modes</div>
+            <div class="kpi-value" id="kpiPropRatio">1 / 24</div>
+            <div class="mode-progress-bar">
+              <div class="mode-progress-fill" id="kpiProgressBar" style="width: 4.16%;"></div>
+            </div>
+            <div class="kpi-sub" id="kpiPropStatus">1 Propagating, 23 Evanescent</div>
+          </div>
+
+          <div class="kpi-card amber">
+            <div class="kpi-label">Relativity Verification</div>
+            <div class="kpi-value" style="font-size:1.15rem;" id="kpiVpMax">vp = 1.325c (TE10)</div>
+            <div class="kpi-sub" id="kpiRelativity">vp &times; vg = c&sup2;/&epsilon;r (0.00% error)</div>
+          </div>
+
+          <div class="kpi-card violet">
+            <div class="kpi-label">Merge Sort Performance</div>
+            <div class="kpi-value" style="font-size:1.15rem;" id="kpiDsaRuntime">0.05 ms</div>
+            <div class="kpi-sub" id="kpiDsaComparisons">72 comparisons | O(N log N)</div>
+          </div>
+        </div>
+
+        <!-- Second Row: Dual-Track Staggered Mode Spectrum Analyzer -->
+        <div class="spectrum-ruler-card">
+          <div class="spectrum-header">
+            <div>
+              <strong>Cutoff Spectrum & Single-Mode Bandwidth Window</strong>
+              <span style="color:var(--text-dim); margin-left:8px;">(click or drag to tune f &bull; hover / tap a pin for details)</span>
+            </div>
+            <div class="spec-legend" aria-label="Spectrum legend">
+              <span><i class="lg-dot" style="background:#4f46e5"></i>TE Modes (Upper)</span>
+              <span><i class="lg-dot" style="background:#d97706"></i>TM Modes (Lower)</span>
+              <span><i class="lg-bar"></i>Single-Mode Band</span>
+              <span><i class="lg-line"></i>Operating f</span>
+            </div>
+          </div>
+          <div class="bandwidth-indicator">
+            <span>Single-Mode Bandwidth:</span>
+            <span class="bandwidth-tag" id="bandwidthTag">6.562 GHz - 13.123 GHz (&Delta;f = 6.56 GHz)</span>
+          </div>
+          <div class="spectrum-stage" id="spectrumStage">
+            <canvas id="spectrumCanvas" tabindex="0" role="img" aria-label="Dual-track mode cutoff spectrum. TE modes above the frequency axis, TM modes below. Drag to tune the operating frequency; arrow keys adjust it."></canvas>
+            <div class="spec-tip" id="specTip" role="tooltip"></div>
+          </div>
+          <div class="spec-note" id="specNote"></div>
+        </div>
+
+        <!-- Third Row: Top 5 Modes & Degenerate Mode Clusters -->
+        <div class="highlights-row">
+          <div class="callout-box">
+            <h3>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--indigo)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              First 5 Modes in Order of Cutoff Frequency
+            </h3>
+            <div class="mode-chips-list" id="top5ModesList"></div>
+          </div>
+
+          <div class="callout-box">
+            <h3>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--violet)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              Degenerate Clusters (|&Delta;fc| &le; 10<sup>-6</sup> GHz)
+            </h3>
+            <div class="mode-chips-list" id="degenerateClustersList"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Section: Full-Width Mode Spectrum & Propagation Table -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="table-toolbar">
+            <div class="search-inputs">
+              <div class="search-input-group">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <input type="text" id="searchName" placeholder="Mode Name (e.g. TE10)" oninput="filterTable()">
+              </div>
+
+              <div class="search-input-group">
+                <input type="number" id="filterTargetFc" placeholder="fc < target (GHz)" style="width:160px;" oninput="applyThresholdFilter()">
+              </div>
+
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="number" id="filterLowFc" placeholder="f_low" style="width:85px;" oninput="applyRangeFilter()">
+                <span style="color:var(--text-dim);">-</span>
+                <input type="number" id="filterHighFc" placeholder="f_high" style="width:85px;" oninput="applyRangeFilter()">
+              </div>
+
+              <button class="filter-btn" onclick="resetFilters()">Reset</button>
+            </div>
+
+            <button class="filter-btn" style="color:var(--indigo); border-color:var(--indigo-border);" onclick="exportCSV()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+              Export CSV
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table" id="modeDataTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Mode</th>
+                  <th>Type</th>
+                  <th>(m,n)</th>
+                  <th>fc (GHz)</th>
+                  <th>Status</th>
+                  <th>&beta; (rad/m) / &alpha; (Np/m)</th>
+                  <th>&lambda;g (mm)</th>
+                  <th>vp / vg (&times;10<sup>8</sup> m/s)</th>
+                  <th>Z (&Omega;)</th>
+                  <th>Simulation</th>
+                </tr>
+              </thead>
+              <tbody id="modeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           PAGE 2: 3D WAVEGUIDE STUDIO
+           ==================================================================== -->
+      <section id="page2" class="app-page">
+        <div class="studio-panel">
+          
+          <!-- Top Toolbar -->
+          <div class="studio-toolbar">
+            <div class="studio-controls-left">
+              <label style="font-weight:700; color:var(--text-main); margin-right:4px;">Active Mode:</label>
+              <select id="selectStudioMode" style="width:160px;" onchange="onStudioModeChange(this.value)">
+                <!-- Dynamically populated -->
+              </select>
+
+              <div class="toggle-group">
+                <button class="btn-toggle active" id="btnHeroEH" onclick="setHeroFieldType('EH', this)">Combined E + H (3D EM Wave)</button>
+                <button class="btn-toggle" id="btnHeroE" onclick="setHeroFieldType('E', this)">E-Field Only</button>
+                <button class="btn-toggle" id="btnHeroH" onclick="setHeroFieldType('H', this)">H-Field Only</button>
+                <button class="btn-toggle" id="btnHeroSz" onclick="setHeroFieldType('Sz', this)">Poynting (S)</button>
+              </div>
+            </div>
+
+            <div class="studio-controls-right">
+              <button class="btn-reset" onclick="resetDefaults()">&#8634; Reset Defaults</button>
+              <button class="btn-anim-play" id="btnAnimPlay" onclick="toggleWaveAnimation()">
+                <span id="animIcon">&#10074;&#10074;</span> <span id="animText">Pause Wave</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-group"><span>Broad wall a</span><div class="dim-slider"><input type="range" data-dim="a" min="5" max="50" step="0.01" value="22.86" aria-label="Broad wall a" oninput="setDim('a',this.value,this)"><output data-dim-out="a">22.86</output></div></div>
+            <div class="lab-group"><span>Narrow wall b</span><div class="dim-slider"><input type="range" data-dim="b" min="2" max="50" step="0.01" value="10.16" aria-label="Narrow wall b" oninput="setDim('b',this.value,this)"><output data-dim-out="b">10.16</output></div></div>
+            <div class="lab-group"><span>Wall: Solid Copper &harr; X-Ray Glass</span><input type="range" id="sliderOpacity" min="0" max="100" value="55" aria-label="Wall transparency" oninput="setOpacity(this.value)"></div>
+            <div class="lab-group"><span>Guide shape</span><div class="lab-chips">
+              <button class="filter-btn" onclick="setDims(22.86,10.16,this)">WR-90</button>
+              <button class="filter-btn" onclick="setDims(20,20,this)">Square 20&times;20</button>
+              <button class="filter-btn" onclick="setDims(30,5,this)">Slit 30&times;5</button></div></div>
+            <div class="lab-group"><span>Layers</span><div class="lab-chips">
+              <button class="filter-btn" id="btnJs" onclick="toggleLayer('js',this)">Wall currents (Js)</button>
+              <button class="filter-btn active" id="btnDims" onclick="toggleLayer('dims',this)">Dimensions</button></div></div>
+          </div>
+          <!-- Full-width 3D Waveguide Studio canvas -->
+          <div class="studio-canvases-grid">
+            <div class="canvas-card canvas-card-full" style="grid-column: 1 / -1;">
+              <div class="canvas-card-header">
+                <div class="canvas-card-title">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--copper-bright)"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  Physical Brushed Copper Waveguide Cavity (3D Simulation)
+                </div>
+                <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);" id="studio3DOverlayBadge">TE10 Wavefronts</span>
+              </div>
+              <div class="canvas-body">
+                <canvas id="cavity3DCanvas" tabindex="0" aria-label="Interactive 3D waveguide. Drag to orbit, scroll to zoom."></canvas>
+                <div class="hud-stack">
+                  <div class="lab-badge" id="labBadge" role="status"></div>
+                  <div class="medium-badge" id="mediumBadge" role="status">Medium: Air / Vacuum (&epsilon;r = 1.00) | v = c/&radic;&epsilon;r</div>
+                </div>
+                <div class="cam-bar"><button onclick="camZoom(1.2)" aria-label="Zoom in">+</button><button onclick="camZoom(1/1.2)" aria-label="Zoom out">&minus;</button><button onclick="camView('front')">Mouth (x-y)</button><button onclick="camView('side')">Side</button><button onclick="camView('top')">Top</button><button onclick="camReset()">Reset Camera / View</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="readout-grid"><div class="readout-card"><small>fc</small><b id="roFc">-</b></div><div class="readout-card"><small>&beta; / &alpha;</small><b id="roBeta">-</b></div><div class="readout-card"><small>&lambda;g</small><b id="roLg">-</b></div><div class="readout-card"><small>v<sub>p</sub></small><b id="roVp">-</b></div><div class="readout-card"><small>v<sub>g</sub></small><b id="roVg">-</b></div><div class="readout-card"><small>Z</small><b id="roZ">-</b></div></div>
+          <!-- Live Analytical Readout Footer -->
+          <div class="studio-footer-status">
+            <div id="heroWaveFormula" style="font-family:var(--font-mono); color:var(--text-main); font-weight:600;">Dispersion: &beta; = (2&pi;f&radic;&epsilon;r/c)&radic;(1 - (fc/f)&sup2;) | &lambda;g = 47.45 mm</div>
+            <div style="font-family:var(--font-mono); color:var(--teal); font-weight:700;" id="heroWaveSpeed">Status: Propagating (Phase Lead)</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 3: DISPERSION & IMPEDANCE ANALYTICS
+           ==================================================================== -->
+      <section id="page3" class="app-page">
+        
+        <!-- Side-by-side Large Charts -->
+        <div class="plots-grid">
+          <div class="plot-card">
+            <div class="plot-header">
+              <h3>&omega; - &beta; Dispersion Diagram</h3>
+              <span style="font-size:0.74rem; color:var(--text-dim);" id="dispSubtitle">&beta; vs. Frequency with Light Line (k0)</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="dispersionChart"></canvas>
+            </div>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h3>Wave Impedance vs. Frequency</h3>
+              <span style="font-size:0.74rem; color:var(--text-dim);" id="impSubtitle">Asymptotic convergence to &eta;<sub>0</sub> = 376.73 &Omega;</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="impedanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Card Microwave Physics Summary -->
+        <div class="physics-summary-grid">
+          <div class="physics-card">
+            <h4>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              Cutoff Mechanics & High-Pass Filtering
+            </h4>
+            <p>
+              Rectangular waveguides operate as spatial high-pass filters. Below the mode cutoff frequency (f &le; fc), the longitudinal phase constant &beta; is identically zero, and fields decay exponentially as e<sup>-&alpha;z</sup> without carrying time-averaged real power. A dielectric fill lowers every cutoff by 1/&radic;&epsilon;r.
+            </p>
+          </div>
+
+          <div class="physics-card">
+            <h4>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2.05v3.03c3.39.49 6 3.39 6 6.92 0 .9-.18 1.75-.48 2.54l2.6 1.53c.56-1.24.88-2.62.88-4.07 0-5.18-3.95-9.45-9-9.95zM12 19c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.43 6-6.92V2.05c-5.06.5-9 4.76-9 9.95 0 5.52 4.47 10 9.99 10 3.31 0 6.24-1.61 8.04-4.09l-2.6-1.53C16.03 17.57 14.16 19 12 19z"/></svg>
+              Phase Velocity vs. Group Velocity
+            </h4>
+            <p>
+              The phase velocity vp = (c/&radic;&epsilon;r) / &radic;(1 - (fc/f)&sup2;) exceeds the medium velocity c/&radic;&epsilon;r, representing the speed of geometric intersection points on metallic guide walls. Energy and signals travel at vg = (c/&radic;&epsilon;r) &radic;(1 - (fc/f)&sup2;), conserving vp &times; vg = c&sup2;/&epsilon;r (= c&sup2; in air).
+            </p>
+          </div>
+
+          <div class="physics-card">
+            <h4>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+              Impedance Transformation & Matching
+            </h4>
+            <p>
+              TE wave impedance Z_TE diverges to infinity at cutoff, behaving like an open circuit. TM wave impedance Z_TM drops to zero at cutoff, behaving like a short circuit. As frequency f increases well above fc, both asymptotically match the intrinsic impedance of the fill, &eta; = &eta;<sub>0</sub>/&radic;&epsilon;r (376.73 &Omega; in air).
+            </p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           PAGE 4: DSA VISUALIZER & LAB REPORT
+           ==================================================================== -->
+      <section id="page4" class="app-page">
+        
+        <!-- Top Section: DSA Visualizer -->
+        <div class="dsa-visualizer-card">
+          <div class="dsa-viz-header">
+            <div>
+              <strong style="color:var(--text-main); font-size:1rem;">Custom Merge Sort & Binary Search Step Inspector</strong>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">Visual verification of divide-and-conquer sorting and logarithmic query narrowing</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="filter-btn" onclick="animateMergeSortVisualizer()">Run Sort Animation</button>
+              <button class="filter-btn" onclick="stepBinarySearchProbe()">Step Search Probe</button>
+            </div>
+          </div>
+
+          <div class="dsa-bars-container" id="dsaBarsContainer"></div>
+
+          <div class="dsa-step-box" id="dsaStepLog">
+            Click on any mode bar to observe logarithmic binary search probe boundaries.
+          </div>
+        </div>
+
+        <!-- Middle Section: Algorithm & Clean Pseudocode -->
+        <div class="docs-grid">
+          <div class="doc-card">
+            <h3>Recursive Merge Sort Algorithm (O(N log N))</h3>
+            <pre class="code-block">
+Function CustomMergeSort(modes):
+    if length(modes) &le; 1:
+        return modes
+    mid = floor(length(modes) / 2)
+    left = CustomMergeSort(modes[0...mid])
+    right = CustomMergeSort(modes[mid...end])
+    return Merge(left, right)
+
+Function Merge(left, right):
+    result = []
+    while left and right have elements:
+        if left[0].fc &le; right[0].fc:
+            result.append(left.pop(0))
+        else:
+            result.append(right.pop(0))
+    return result + left + right</pre>
+          </div>
+
+          <div class="doc-card">
+            <h3>Binary Search Range & Lower Bound (O(log N))</h3>
+            <pre class="code-block">
+Function BinarySearchLowerBound(modes, targetFc):
+    low = 0, high = length(modes)
+    while low &lt; high:
+        mid = (low + high) &gt;&gt; 1
+        if modes[mid].fc &lt; targetFc - &epsilon;:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+Function RangeQuery(modes, f_low, f_high):
+    start = BinarySearchLowerBound(modes, f_low)
+    end = BinarySearchUpperBound(modes, f_high)
+    return modes[start...end]</pre>
+          </div>
+        </div>
+
+        <!-- Bottom Section: Print-Ready Lab Report Banner -->
+        <div class="report-banner-card">
+          <div class="report-banner-title">
+            <h3>Indian Institute of Information Technology Kota &bull; Lab Submission Report</h3>
+            <p>Generate a clean, print-ready, white-background PDF report with all parameters, formulas, and verified mode tables.</p>
+          </div>
+          <button class="btn-action" style="padding:12px 24px; font-size:0.88rem;" onclick="openPrintLabReport()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            Generate Print-Ready Lab Report (PDF)
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       CORE JAVASCRIPT: DSA ENGINE, 3D METALLIC COPPER CAVITY & CONTROLLER
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. PHYSICAL CONSTANTS & WAVEGUIDE MODE CLASS
+       ========================================================================== */
+    const C_LIGHT = 3.0e8;       // Speed of light in vacuum (m/s)
+    const ETA_0 = 376.73;        // Free-space wave impedance (Ohms)
+    const EPSILON_TOL = 1e-6;    // Degeneracy tolerance (GHz)
+
+    class WaveguideMode {
+      constructor(modeType, m, n, aMeters, bMeters, epsR) {
+        this.modeType = modeType.toUpperCase();
+        this.epsR = (epsR && epsR >= 1) ? epsR : 1.0;     // relative permittivity of the fill (mu_r = 1)
+        this.m = m;
+        this.n = n;
+        this.name = `${this.modeType}${this.m}${this.n}`;
+        
+        // Cutoff Frequency: fc = c / (2 sqrt(er)) * sqrt((m/a)^2 + (n/b)^2)
+        const spatialFactor = Math.sqrt(Math.pow(this.m / aMeters, 2) + Math.pow(this.n / bMeters, 2));
+        this.fcHz = (C_LIGHT / (2.0 * Math.sqrt(this.epsR))) * spatialFactor;
+        this.fc = this.fcHz / 1.0e9;
+        
+        this.status = "Evanescent";
+        this.beta = null;        // Phase constant (rad/m)
+        this.alpha = null;       // Attenuation constant (Np/m)
+        this.lambdaG = null;     // Guide wavelength (mm)
+        this.vp = null;          // Phase velocity (m/s)
+        this.vg = null;          // Group velocity (m/s)
+        this.Z = null;           // Wave impedance (Ohms)
+      }
+
+      computePropagation(fGhz) {
+        const nIdx = Math.sqrt(this.epsR);               // refractive index of the fill
+        const vMed = C_LIGHT / nIdx;                     // plane-wave speed in the medium
+        const fHz = fGhz * 1.0e9;
+        const k = (2.0 * Math.PI * fHz * nIdx) / C_LIGHT; // k = 2*pi*f*sqrt(er)/c  (rad/m)
+
+        if (fGhz > this.fc) {
+          this.status = "Propagating";
+          const g = Math.sqrt(1.0 - Math.pow(this.fc / fGhz, 2));
+          this.beta = k * g;                              // beta = k * sqrt(1 - (fc/f)^2)
+          this.alpha = 0.0;
+          this.lambdaG = (2.0 * Math.PI / this.beta) * 1000; // lambda_g = 2*pi/beta (mm)
+          this.vp = vMed / g;                             // vp = (c/sqrt(er)) / sqrt(1-(fc/f)^2)
+          this.vg = vMed * g;                             // vg = (c/sqrt(er)) * sqrt(1-(fc/f)^2)
+          const etaMed = ETA_0 / nIdx;                    // eta = eta0 / sqrt(er)
+          this.Z = (this.modeType === "TE") ? etaMed / g : etaMed * g;
+        } else {
+          this.status = "Evanescent";
+          this.alpha = k * Math.sqrt(Math.pow(this.fc / fGhz, 2) - 1.0); // alpha = k * sqrt((fc/f)^2 - 1)
+          this.beta = 0.0;
+          this.lambdaG = null;
+          this.vp = null;
+          this.vg = null;
+          this.Z = null;
+        }
+      }
+    }
+
+    /* ==========================================================================
+       2. CUSTOM DSA ENGINE (MERGE SORT & BINARY SEARCH FROM SCRATCH)
+       ========================================================================== */
+    let gComparisonCount = 0;
+
+    function customMergeSort(modes) {
+      if (modes.length <= 1) return modes.slice();
+      const mid = Math.floor(modes.length / 2);
+      const left = customMergeSort(modes.slice(0, mid));
+      const right = customMergeSort(modes.slice(mid));
+      return _merge(left, right);
+    }
+
+    function _merge(left, right) {
+      const merged = [];
+      let i = 0, j = 0;
+      while (i < left.length && j < right.length) {
+        gComparisonCount++;
+        const diff = left[i].fc - right[j].fc;
+        if (Math.abs(diff) < EPSILON_TOL) {
+          if (left[i].name <= right[j].name) {
+            merged.push(left[i++]);
+          } else {
+            merged.push(right[j++]);
+          }
+        } else if (diff < 0) {
+          merged.push(left[i++]);
+        } else {
+          merged.push(right[j++]);
+        }
+      }
+      while (i < left.length) merged.push(left[i++]);
+      while (j < right.length) merged.push(right[j++]);
+      return merged;
+    }
+
+    function binarySearchLowerBound(modes, targetFc) {
+      let low = 0, high = modes.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (modes[mid].fc < targetFc - EPSILON_TOL) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
+      return low;
+    }
+
+    function binarySearchUpperBound(modes, targetFc) {
+      let low = 0, high = modes.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (modes[mid].fc <= targetFc + EPSILON_TOL) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
+      return low;
+    }
+
+    function identifyDegenerateClusters(sortedModes) {
+      const clusters = [];
+      let i = 0;
+      const n = sortedModes.length;
+      while (i < n) {
+        const group = [sortedModes[i]];
+        let j = i + 1;
+        while (j < n && Math.abs(sortedModes[j].fc - sortedModes[i].fc) <= EPSILON_TOL) {
+          group.push(sortedModes[j]);
+          j++;
+        }
+        if (group.length > 1) {
+          clusters.push(group);
+        }
+        i = j;
+      }
+      return clusters;
+    }
+
+    /* ==========================================================================
+       3. GLOBAL APPLICATION STATE & PRESETS
+       ========================================================================== */
+    const PRESETS = {
+      WR90:   { a: 22.86, b: 10.16, f: 10.0, mMax: 3, nMax: 3 },
+      WR62:   { a: 15.80, b: 7.90,  f: 15.0, mMax: 3, nMax: 3 },
+      WR42:   { a: 10.67, b: 4.32,  f: 22.0, mMax: 3, nMax: 3 },
+      SQUARE: { a: 20.00, b: 20.00, f: 12.0, mMax: 3, nMax: 3 }
+    };
+
+    let gSortedModes = [];
+    let gCurrentFilteredModes = [];
+    let gOperatingFreq = 10.0;
+    let gSelectedMode = null;
+    let gHeroFieldType = 'EH'; // 'EH', 'E', 'H', or 'Sz'
+    let gAnimRunning = true;
+    let gAnimTime = 0.0;
+    let gAnimFrameId = null;
+    let gDispersionChart = null;
+    let gImpedanceChart = null;
+    let gIsDarkMode = false;
+    let gEpsR = 1.0;              // relative permittivity of the dielectric fill (mu_r = 1)
+    let gMaterialKey = 'air';
+    let gSpecHL = [];             // mode names highlighted in the table by the spectrum
+    const MATERIALS = {
+      air:     { name: 'Air / Vacuum',          er: 1.00 },
+      ptfe:    { name: 'PTFE / Teflon',         er: 2.10 },
+      pe:      { name: 'Polyethylene (PE)',     er: 2.25 },
+      ps:      { name: 'Polystyrene',           er: 2.55 },
+      fr4:     { name: 'FR-4 Epoxy',            er: 4.40 },
+      alumina: { name: 'Alumina (99.5% Ceramic)', er: 9.80 },
+      custom:  { name: 'Custom Material',       er: null }
+    };
+
+    /* Theme Toggle */
+    function toggleThemeMode() {
+      gIsDarkMode = !gIsDarkMode;
+      document.body.classList.toggle('dark-mode', gIsDarkMode);
+      const icon = document.getElementById('themeToggleIcon');
+      const text = document.getElementById('themeToggleText');
+      if (gIsDarkMode) {
+        icon.innerHTML = '&#9790;';
+        text.textContent = 'Dark Mode';
+      } else {
+        icon.innerHTML = '&#9728;';
+        text.textContent = 'Light Studio';
+      }
+      renderCharts();
+      updateSpectrumRuler();
+    }
+
+    /* ==========================================================================
+       4. PAGE NAVIGATION CONTROLLER
+       ========================================================================== */
+    function switchAppPage(pageId, btn) {
+      document.querySelectorAll('.page-nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.app-page').forEach(p => p.classList.remove('active'));
+
+      if (btn) btn.classList.add('active');
+      toggleDrawer(false);
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) targetPage.classList.add('active');
+
+      if (pageId === 'page1') {
+        updateSpectrumRuler();
+      } else if (pageId === 'page2') {
+        populateStudioModeDropdown();
+        render3DCavity();
+      } else if (pageId === 'page3') {
+        renderCharts();
+      } else if (pageId === 'page4') {
+        renderDsaBars();
+      }
+    }
+
+    /* ==========================================================================
+       5. SIMULATION & DATA PIPELINE
+       ========================================================================== */
+    function recalculate(skipEl) {
+      const aMm = Math.max(1, parseFloat(document.getElementById('inputA').value) || gTarget.a);
+      const bMm = Math.max(1, parseFloat(document.getElementById('inputB').value) || gTarget.b);
+      gTarget.a = aMm; gTarget.b = bMm; syncDimControls(skipEl);
+      const mMax = parseInt(document.getElementById('inputMMax').value, 10);
+      const nMax = parseInt(document.getElementById('inputNMax').value, 10);
+      gOperatingFreq = parseFloat(document.getElementById('freqSlider').value);
+
+      const freqNumEl = document.getElementById('freqNumber');
+      if (freqNumEl && document.activeElement !== freqNumEl) {
+        freqNumEl.value = gOperatingFreq.toFixed(1);
+      }
+
+      const aMeters = aMm * 1e-3;
+      const bMeters = bMm * 1e-3;
+
+      // Mode Generation: TE (exclude TE00) and TM (m>=1, n>=1)
+      const rawModes = [];
+      for (let m = 0; m <= mMax; m++) {
+        for (let n = 0; n <= nMax; n++) {
+          if (m === 0 && n === 0) continue;
+          rawModes.push(new WaveguideMode("TE", m, n, aMeters, bMeters, gEpsR));
+        }
+      }
+      for (let m = 1; m <= mMax; m++) {
+        for (let n = 1; n <= nMax; n++) {
+          rawModes.push(new WaveguideMode("TM", m, n, aMeters, bMeters, gEpsR));
+        }
+      }
+
+      // Sort with custom Merge Sort
+      gComparisonCount = 0;
+      const tStart = performance.now();
+      gSortedModes = customMergeSort(rawModes);
+      const tEnd = performance.now();
+      const sortDurationMs = (tEnd - tStart).toFixed(3);
+
+      // Evaluate Propagation
+      for (const m of gSortedModes) {
+        m.computePropagation(gOperatingFreq);
+      }
+
+      gCurrentFilteredModes = gSortedModes.slice();
+
+      // Ensure valid selected mode
+      if (!gSelectedMode || !gSortedModes.some(m => m.name === gSelectedMode.name)) {
+        gSelectedMode = gSortedModes[0];
+      } else {
+        gSelectedMode = gSortedModes.find(m => m.name === gSelectedMode.name);
+      }
+
+      // Refresh all page views
+      updateMediumUI();
+      updateKpis(sortDurationMs);
+      updateSpectrumRuler();
+      renderHighlights();
+      renderTable();
+      populateStudioModeDropdown();
+      updateStudioHeader();
+      renderDsaBars();
+      const p3 = document.getElementById('page3');
+      if (p3 && p3.classList.contains('active')) renderCharts();   // charts rebuild when their page is shown
+    }
+
+    function updateKpis(sortDurationMs) {
+      if (!gSortedModes.length) return;
+      const dom = gSortedModes[0];
+      document.getElementById('kpiDominantMode').textContent = dom.name;
+      document.getElementById('kpiDominantFc').textContent = `fc = ${dom.fc.toFixed(4)} GHz (${dom.status})`;
+
+      const propModes = gSortedModes.filter(m => m.status === "Propagating");
+      const propCount = propModes.length;
+      const totalCount = gSortedModes.length;
+      const pct = ((propCount / totalCount) * 100).toFixed(1);
+
+      document.getElementById('kpiPropRatio').textContent = `${propCount} / ${totalCount}`;
+      document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+      document.getElementById('kpiPropStatus').textContent = `${propCount} Active (${pct}%), ${totalCount - propCount} Evanescent`;
+
+      if (propCount > 0) {
+        const maxVpMode = propModes.reduce((prev, curr) => (curr.vp > prev.vp) ? curr : prev, propModes[0]);
+        const minVgMode = propModes.reduce((prev, curr) => (curr.vg < prev.vg) ? curr : prev, propModes[0]);
+        const vpRatio = (maxVpMode.vp / C_LIGHT).toFixed(3);
+        const vgRatio = (minVgMode.vg / C_LIGHT).toFixed(3);
+        document.getElementById('kpiVpMax').textContent = `vp=${vpRatio}c (${maxVpMode.name})`;
+
+        const vpVg = maxVpMode.vp * maxVpMode.vg;
+        const c2 = (C_LIGHT * C_LIGHT) / gEpsR;               // expected: vp * vg = c^2 / er
+        const relErr = (Math.abs(vpVg - c2) / c2 * 100).toFixed(2);
+        document.getElementById('kpiRelativity').textContent = `vp \u00D7 vg = c\u00B2/\u03B5r (${relErr}% error)`;
+      } else {
+        document.getElementById('kpiVpMax').textContent = "None Active";
+        document.getElementById('kpiRelativity').textContent = `All evanescent at ${gOperatingFreq.toFixed(1)} GHz`;
+      }
+
+      document.getElementById('kpiDsaRuntime').textContent = `${sortDurationMs} ms`;
+      document.getElementById('kpiDsaComparisons').textContent = `${gComparisonCount} comparisons | O(N log N)`;
+    }
+
+    /* ==========================================================================
+       DIELECTRIC FILL MATERIAL (er, mu_r = 1)
+       ========================================================================== */
+    const $id = (id) => document.getElementById(id);
+    function getMediumName() { return MATERIALS[gMaterialKey].name; }
+
+    function updateMediumUI() {
+      const nIdx = Math.sqrt(gEpsR), name = getMediumName(), er = gEpsR.toFixed(2);
+      const set = (id, html) => { const e = $id(id); if (e) e.innerHTML = html; };
+      set('specMedium', `${name} (&epsilon;r = ${er})`);
+      set('specVel', `${(C_LIGHT / nIdx / 1e8).toFixed(3)} &times; 10<sup>8</sup> m/s`);
+      set('specEta', `${(ETA_0 / nIdx).toFixed(2)} &Omega;`);
+      set('epsInfo', `v = c/&radic;&epsilon;r = ${(C_LIGHT / nIdx / 1e8).toFixed(3)} &times; 10<sup>8</sup> m/s &bull; &eta; = ${(ETA_0 / nIdx).toFixed(1)} &Omega;<br>every cutoff scales by 1/&radic;&epsilon;r = ${(1 / nIdx).toFixed(3)}`);
+      set('kpiMedium', `Medium: ${name} (&epsilon;r = ${er})`);
+      const hud = $id('mediumBadge');
+      if (hud) {
+        hud.textContent = `Medium: ${name} (\u03B5r = ${er}) | v = c/\u221A\u03B5r = ${(1 / nIdx).toFixed(3)}c`;
+        hud.classList.toggle('diel', gEpsR > 1.0005);
+      }
+    }
+
+    function onMaterialChange(key) {
+      const mat = MATERIALS[key]; if (!mat) return;
+      gMaterialKey = key;
+      const inp = $id('inputEpsR');
+      inp.classList.remove('invalid');
+      if (key !== 'custom') { gEpsR = mat.er; inp.value = mat.er.toFixed(2); }
+      else { inp.focus(); inp.select(); }
+      recalculate();
+    }
+    function onEpsInput(val) {
+      const v = parseFloat(val), inp = $id('inputEpsR');
+      if (!isFinite(v) || v < 1 || v > 1000) { inp.classList.add('invalid'); return; }   // wait for a valid value
+      inp.classList.remove('invalid');
+      gEpsR = v; gMaterialKey = 'custom';
+      $id('selectDielectric').value = 'custom';
+      recalculate();
+    }
+    function onEpsBlur() {
+      const inp = $id('inputEpsR');
+      inp.classList.remove('invalid');
+      inp.value = gEpsR.toFixed(2);
+    }
+
+    /* ==========================================================================
+       DUAL-TRACK STAGGERED MODE SPECTRUM ANALYZER
+       TE pins rise above the frequency axis, TM pins drop below it.
+       ========================================================================== */
+    const SPEC_FMAX = 40.0;
+    const SPEC = { L: null, hoverKey: null, pinKey: null, dragging: false, pending: null, raf: 0, mctx: null, pat: {} };
+
+    const specKey = (g) => g.type + g.fc.toFixed(6);
+    const specActiveKey = () => SPEC.hoverKey || SPEC.pinKey;
+    const specFindGroup = (key) => (key && SPEC.L) ? SPEC.L.all.find(g => specKey(g) === key) : null;
+
+    function specWindow() {
+      const fc1 = gSortedModes[0].fc;
+      let fc2 = null;                                   // next DISTINCT cutoff (handles TE10/TE01 degeneracy)
+      for (const m of gSortedModes) { if (m.fc > fc1 + EPSILON_TOL) { fc2 = m.fc; break; } }
+      return { fc1, fc2 };
+    }
+
+    function specLayout(W) {
+      const small = W < 560;
+      const x0 = small ? 12 : 18, x1 = W - x0, span = x1 - x0;
+      const xOf = f => x0 + (Math.max(0, Math.min(SPEC_FMAX, f)) / SPEC_FMAX) * span;
+      if (!SPEC.mctx) SPEC.mctx = document.createElement('canvas').getContext('2d');
+      const mc = SPEC.mctx, fs = small ? 9.5 : 10.5;
+      mc.font = `700 ${fs}px "JetBrains Mono", monospace`;
+      const rowH = small ? 22 : 25, pillH = small ? 17 : 19, baseGap = small ? 14 : 18;
+      const bandH = 28, stripY = 30, stripH = 44, topY = stripY + stripH + 4;
+
+      // group coincident same-type cutoffs into one pin
+      const groups = { TE: [], TM: [] };
+      let hidden = 0;
+      for (const m of gSortedModes) {
+        if (m.fc > SPEC_FMAX) { hidden++; continue; }
+        const arr = groups[m.modeType], last = arr[arr.length - 1];
+        if (last && Math.abs(last.fc - m.fc) <= EPSILON_TOL) last.modes.push(m);
+        else arr.push({ type: m.modeType, fc: m.fc, modes: [m], x: xOf(m.fc) });
+      }
+
+      // collision-avoiding tier assignment (short / medium / tall ... stems)
+      const stagger = (list) => {
+        const tiers = [], placed = []; let maxT = 0;
+        list.forEach(g => {
+          g.label = `${g.modes.map(m => m.name).join('/')} \u2022 ${g.fc.toFixed(2)}G`;
+          g.w = Math.ceil(mc.measureText(g.label).width) + 14;
+          g.l = Math.max(3, Math.min(g.x - g.w / 2, W - 3 - g.w)); g.r = g.l + g.w;
+          let best = -1, bs = Infinity;
+          for (let t = 0; t < 6; t++) {
+            if ((tiers[t] || []).some(p => g.l - 5 < p.r && g.r + 5 > p.l)) continue;   // label overlap
+            let sc = t * 0.01;
+            for (const p of placed) {                                                   // stem-through-label penalties
+              if (p.tier < t && g.x >= p.l - 2 && g.x <= p.r + 2) sc += 1;
+              if (p.tier > t && p.x >= g.l - 2 && p.x <= g.r + 2) sc += 1;
+            }
+            if (sc < bs) { bs = sc; best = t; }
+          }
+          if (best < 0) best = 5;
+          g.tier = best; (tiers[best] = tiers[best] || []).push(g); placed.push(g);
+          if (best > maxT) maxT = best;
+        });
+        return maxT;
+      };
+      const tU = stagger(groups.TE), tD = stagger(groups.TM);
+      const trackH = t => baseGap + t * rowH + pillH + 8;
+      const upH = trackH(tU), dnH = trackH(tD);
+      const bandTop = topY + upH, bandBot = bandTop + bandH, H = bandBot + dnH + 4;
+      groups.TE.forEach(g => { g.base = bandTop; g.edge = bandTop - baseGap - g.tier * rowH; g.py0 = g.edge - pillH; g.py1 = g.edge; g.cy = g.edge - pillH / 2; });
+      groups.TM.forEach(g => { g.base = bandBot; g.edge = bandBot + baseGap + g.tier * rowH; g.py0 = g.edge; g.py1 = g.edge + pillH; g.cy = g.edge + pillH / 2; });
+      const w = specWindow();
+      return { W, H, small, fs, x0, x1, span, xOf, stripY, stripH, upTop: topY, upH, bandTop, bandBot, bandH, dnTop: bandBot, dnH, pillH,
+               all: [...groups.TE, ...groups.TM], hidden, fc1: w.fc1, fc2: w.fc2 };
+    }
+
+    function specRRect(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+      ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+    }
+    function specHatch(ctx, dark) {
+      const key = dark ? 'd' : 'l';
+      if (!SPEC.pat[key]) {
+        const c = document.createElement('canvas'); c.width = c.height = 8;
+        const g = c.getContext('2d'); g.strokeStyle = dark ? 'rgba(251,113,133,0.30)' : 'rgba(190,18,60,0.20)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, 8); g.lineTo(8, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(7, 9); g.lineTo(9, 7); g.stroke();
+        SPEC.pat[key] = ctx.createPattern(c, 'repeat');
+      }
+      return SPEC.pat[key];
+    }
+
+    function drawSpectrum() {
+      const canvas = $id('spectrumCanvas');
+      if (!canvas || !gSortedModes.length) return;
+      const W = Math.floor(canvas.parentElement.clientWidth);
+      if (W < 120) return;                                  // page hidden
+      const L = specLayout(W); SPEC.L = L;
+      canvas.style.height = L.H + 'px';
+      const { ctx } = fitCanvas(canvas);
+      const dark = document.body.classList.contains('dark-mode');
+      const f = gOperatingFreq, active = gSortedModes.filter(m => m.status === 'Propagating').length;
+      const P = {
+        te: dark ? '#818cf8' : '#4f46e5', te10: dark ? '#34d399' : '#059669', tm: dark ? '#fbbf24' : '#d97706', tmText: dark ? '#fbbf24' : '#b45309',
+        cur: dark ? '#fb7185' : '#be123c', pill: dark ? '#141d30' : '#ffffff', band: dark ? '#1e293b' : '#e2e8f0', bandLine: dark ? '#334155' : '#cbd5e1',
+        tick: dark ? '#94a3b8' : '#475569', cut: dark ? '#fb7185' : '#be123c', single: dark ? '#34d399' : '#059669', multi: dark ? '#fbbf24' : '#b45309'
+      };
+      const colOf = g => g.type === 'TM' ? P.tm : (g.modes.some(m => m.name === 'TE10') ? P.te10 : P.te);
+      const txtOf = g => g.type === 'TM' ? P.tmText : colOf(g);
+      const isOn = g => g.modes[0].status === 'Propagating';
+      const hk = specActiveKey();
+      ctx.clearRect(0, 0, W, L.H);
+      ctx.textBaseline = 'middle';
+
+      // track washes + axis band
+      ctx.fillStyle = dark ? 'rgba(129,140,248,0.06)' : 'rgba(79,70,229,0.045)'; ctx.fillRect(L.x0, L.upTop, L.span, L.upH);
+      ctx.fillStyle = dark ? 'rgba(251,191,36,0.06)' : 'rgba(217,119,6,0.05)'; ctx.fillRect(L.x0, L.dnTop, L.span, L.dnH);
+      specRRect(ctx, L.x0, L.bandTop, L.span, L.bandH, 6); ctx.fillStyle = P.band; ctx.fill(); ctx.strokeStyle = P.bandLine; ctx.lineWidth = 1; ctx.stroke();
+
+      // operating regime zones
+      const zy = L.stripY, zh = L.H - 3 - L.stripY;
+      const xc1 = L.xOf(L.fc1), xc2 = L.fc2 == null ? L.x1 : L.xOf(L.fc2);
+      ctx.fillStyle = dark ? 'rgba(251,113,133,0.07)' : 'rgba(190,18,60,0.05)'; ctx.fillRect(L.x0, zy, Math.max(0, xc1 - L.x0), zh);
+      ctx.fillStyle = specHatch(ctx, dark); ctx.fillRect(L.x0, zy, Math.max(0, xc1 - L.x0), zh);
+      ctx.fillStyle = dark ? 'rgba(16,185,129,0.20)' : 'rgba(16, 185, 129, 0.14)'; ctx.fillRect(xc1, zy, Math.max(0, xc2 - xc1), zh);
+      ctx.fillStyle = dark ? 'rgba(245,158,11,0.10)' : 'rgba(245,158,11,0.07)'; ctx.fillRect(xc2, zy, Math.max(0, L.x1 - xc2), zh);
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = P.single; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.4;
+      [xc1, xc2].forEach(x => { if (x > L.x0 + 1 && x < L.x1 - 1) { ctx.beginPath(); ctx.moveTo(x, zy); ctx.lineTo(x, L.H - 3); ctx.stroke(); } });
+      ctx.restore();
+
+      // axis ticks + calibrated GHz labels
+      const step = W < 480 ? 10 : 5;
+      for (let v = 0; v <= SPEC_FMAX; v++) {
+        const x = L.xOf(v), major = v % 5 === 0, len = major ? 6 : 3;
+        ctx.strokeStyle = P.tick; ctx.globalAlpha = major ? 0.8 : 0.4; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, L.bandTop); ctx.lineTo(x, L.bandTop + len); ctx.moveTo(x, L.bandBot); ctx.lineTo(x, L.bandBot - len); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = P.tick; ctx.font = `600 ${L.small ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
+      const midY = L.bandTop + L.bandH / 2 + 0.5;
+      for (let v = 0; v <= SPEC_FMAX; v += step) {
+        if (v === SPEC_FMAX) { ctx.textAlign = 'right'; ctx.fillText(`${v} GHz`, L.x1 - 3, midY); }
+        else { ctx.textAlign = 'center'; ctx.fillText(String(v), L.xOf(v), midY); }
+      }
+
+      // zone captions (+ double-headed bracket for the single-mode window)
+      ctx.font = `700 ${L.small ? 9 : 10}px "JetBrains Mono", monospace`;
+      const mw = t => ctx.measureText(t).width;
+      const pick = (opts, avail) => { for (const o of opts) { if (o.every(t => mw(t) <= avail)) return o; } return []; };
+      const caption = (xa, xb, lines, col, hasArrow) => {
+        const cx = (xa + xb) / 2, y0 = L.stripY;
+        ctx.save(); ctx.beginPath(); ctx.rect(xa, y0, Math.max(0, xb - xa), L.stripH); ctx.clip();
+        ctx.fillStyle = col; ctx.textAlign = 'center';
+        const rows = lines.length === 2 ? [y0 + 10, y0 + 22] : [y0 + (hasArrow ? 14 : 18)];
+        lines.forEach((t, i) => ctx.fillText(t, cx, rows[i]));
+        if (hasArrow && xb - xa > 16) {
+          const ay = y0 + 36, a0 = xa + 4, a1 = xb - 4;
+          ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a0, ay); ctx.lineTo(a1, ay); ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(a0, ay); ctx.lineTo(a0 + 6, ay - 3.5); ctx.lineTo(a0 + 6, ay + 3.5); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(a1, ay); ctx.lineTo(a1 - 6, ay - 3.5); ctx.lineTo(a1 - 6, ay + 3.5); ctx.fill();
+        }
+        ctx.restore();
+      };
+      const df = ((L.fc2 == null ? SPEC_FMAX : L.fc2) - L.fc1).toFixed(2);
+      caption(L.x0, xc1, pick([['CUTOFF (No Propagation)'], ['CUTOFF', '(No Propagation)'], ['CUTOFF']], xc1 - L.x0 - 10), P.cut, false);
+      caption(xc1, xc2, pick([[`SINGLE-MODE WINDOW (\u0394f = ${df} GHz)`], ['SINGLE-MODE WINDOW', `(\u0394f = ${df} GHz)`], ['SINGLE-MODE', `\u0394f = ${df} GHz`], [`\u0394f = ${df}`]], xc2 - xc1 - 10), P.single, true);
+      const nTxt = (L.fc2 != null && f > L.fc2) ? `${active} Active Mode${active === 1 ? '' : 's'}` : `${L.all.length} modes by ${SPEC_FMAX} GHz`;
+      caption(xc2, L.x1, pick([[`MULTI-MODE REGIME (${nTxt})`], ['MULTI-MODE REGIME', `(${nTxt})`], ['MULTI-MODE', `(${nTxt})`], ['MULTI']], L.x1 - xc2 - 10), P.multi, false);
+
+      // stems + base dots
+      for (const g of L.all) {
+        const col = colOf(g), on = isOn(g), hot = specKey(g) === hk;
+        ctx.strokeStyle = col; ctx.lineWidth = hot ? 2.8 : 1.6; ctx.globalAlpha = (on || hot) ? 1 : 0.85;
+        ctx.beginPath(); ctx.moveTo(g.x, g.base); ctx.lineTo(g.x, g.edge); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      for (const g of L.all) {
+        const col = colOf(g), on = isOn(g);
+        if (on) {
+          ctx.globalAlpha = 0.28; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(g.x, g.base, 9, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.shadowColor = col; ctx.shadowBlur = 14;
+        }
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(g.x, g.base, on ? 5 : 3.3, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = P.pill; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+
+      // crimson laser cursor (spans both tracks)
+      const cx = L.xOf(f);
+      ctx.save(); ctx.strokeStyle = P.cur; ctx.lineWidth = 2; ctx.shadowColor = P.cur; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(cx, 28); ctx.lineTo(cx, L.H - 3); ctx.stroke(); ctx.restore();
+
+      // pill badges
+      ctx.font = `700 ${L.fs}px "JetBrains Mono", monospace`; ctx.textAlign = 'center';
+      for (const g of L.all) {
+        const col = colOf(g), on = isOn(g), hot = specKey(g) === hk;
+        if (hot) { specRRect(ctx, g.l - 2, g.py0 - 2, g.w + 4, L.pillH + 4, (L.pillH + 4) / 2); ctx.globalAlpha = 0.28; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
+        specRRect(ctx, g.l, g.py0, g.w, L.pillH, L.pillH / 2);
+        ctx.fillStyle = on ? col : P.pill; ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = hot ? 2.4 : 1.3; ctx.stroke();
+        ctx.fillStyle = on ? '#ffffff' : txtOf(g);
+        ctx.fillText(g.label, g.l + g.w / 2, g.cy + 0.5);
+      }
+
+      // top floating readout pill
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      const rt = `f = ${f.toFixed(2)} GHz \u2022 ${active} Mode${active === 1 ? '' : 's'} Active`;
+      const rw = Math.ceil(ctx.measureText(rt).width) + 20, rx = Math.max(3, Math.min(cx - rw / 2, W - 3 - rw));
+      specRRect(ctx, rx, 3, rw, 22, 11); ctx.fillStyle = P.cur; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - 5, 24); ctx.lineTo(cx + 5, 24); ctx.lineTo(cx, 31); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(rt, rx + rw / 2, 14.5);
+
+      const note = $id('specNote');
+      if (note) note.textContent = L.hidden ? `+${L.hidden} higher-order mode${L.hidden === 1 ? '' : 's'} with fc above ${SPEC_FMAX} GHz not shown` : '';
+    }
+
+    function updateSpectrumRuler() {
+      if (!gSortedModes.length) return;
+      const w = specWindow(), hi = w.fc2 == null ? SPEC_FMAX : w.fc2;
+      $id('bandwidthTag').textContent = `${w.fc1.toFixed(3)} GHz - ${hi.toFixed(3)} GHz (\u0394f = ${(hi - w.fc1).toFixed(2)} GHz)`;
+      drawSpectrum();
+      if (SPEC.pinKey && !specFindGroup(SPEC.pinKey)) SPEC.pinKey = null;
+      if (SPEC.hoverKey && !specFindGroup(SPEC.hoverKey)) SPEC.hoverKey = null;
+      const g = specFindGroup(specActiveKey());
+      gSpecHL = g ? g.modes.map(m => m.name) : [];
+      specShowTip(g);
+    }
+
+    function applyTableHighlight() {
+      document.querySelectorAll('#modeTableBody tr.spec-hl').forEach(r => r.classList.remove('spec-hl'));
+      gSpecHL.forEach(n => { const r = document.querySelector(`#modeTableBody tr[data-mode="${n}"]`); if (r) r.classList.add('spec-hl'); });
+    }
+    function specShowTip(g) {
+      const tip = $id('specTip'); if (!tip) return;
+      if (!g) { tip.style.display = 'none'; return; }
+      tip.innerHTML = g.modes.map(m => {
+        const on = m.status === 'Propagating';
+        return `<div><b>${m.name}</b> | ${m.fc.toFixed(3)} GHz | <span style="color:${on ? 'var(--teal)' : 'var(--rose)'}; font-weight:700;">${m.status}</span></div>`;
+      }).join('');
+      tip.style.display = 'block';
+      const stage = tip.parentElement, W = stage.clientWidth, H = stage.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = g.r + 8; if (x + tw > W - 3) x = g.l - 8 - tw;
+      x = Math.max(3, Math.min(W - 3 - tw, x));
+      tip.style.left = x + 'px'; tip.style.top = Math.max(3, Math.min(H - 3 - th, g.cy - th / 2)) + 'px';
+    }
+    function specSync() {
+      const g = specFindGroup(specActiveKey());
+      gSpecHL = g ? g.modes.map(m => m.name) : [];
+      applyTableHighlight();
+      drawSpectrum();
+      specShowTip(g);
+    }
+    function specHit(px, py) {
+      const L = SPEC.L; if (!L) return null;
+      let best = null, bd = 1e9;
+      for (const g of L.all) {
+        const inPill = px >= g.l - 3 && px <= g.r + 3 && py >= g.py0 - 3 && py <= g.py1 + 3;
+        const y0 = Math.min(g.base, g.edge) - 6, y1 = Math.max(g.base, g.edge) + 6;
+        const inStem = Math.abs(px - g.x) <= 7 && py >= y0 && py <= y1;
+        if (inPill || inStem) { const d = Math.abs(px - g.x); if (d < bd) { bd = d; best = g; } }
+      }
+      return best;
+    }
+    function scheduleSpectrumRecalc() {
+      if (SPEC.raf) return;
+      SPEC.raf = requestAnimationFrame(() => { SPEC.raf = 0; recalculate(); });
+    }
+    function initSpectrumInteraction() {
+      const c = $id('spectrumCanvas'); if (!c) return;
+      const pos = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      const tune = x => {
+        const L = SPEC.L; if (!L) return;
+        const f = Math.max(1, Math.min(SPEC_FMAX, ((x - L.x0) / L.span) * SPEC_FMAX));
+        const v = (Math.round(f * 10) / 10).toFixed(1);
+        $id('freqSlider').value = v; $id('freqNumber').value = v;
+        scheduleSpectrumRecalc();
+      };
+      c.addEventListener('pointerdown', e => {
+        c.setPointerCapture(e.pointerId);
+        const p = pos(e), hit = specHit(p.x, p.y);
+        if (hit) {
+          const k = specKey(hit);
+          SPEC.pinKey = (SPEC.pinKey === k) ? null : k;
+          SPEC.hoverKey = e.pointerType === 'mouse' ? k : null;
+          SPEC.pending = { x: e.clientX };
+          specSync();
+        } else {
+          SPEC.pinKey = null; SPEC.hoverKey = null; SPEC.dragging = true;
+          specSync(); tune(p.x);
+        }
+      });
+      c.addEventListener('pointermove', e => {
+        const p = pos(e);
+        if (SPEC.pending && !SPEC.dragging && Math.abs(e.clientX - SPEC.pending.x) > 6) {
+          SPEC.dragging = true; SPEC.pinKey = null; SPEC.hoverKey = null; specSync();
+        }
+        if (SPEC.dragging) { tune(p.x); return; }
+        if (e.pointerType === 'mouse' && !SPEC.pending) {
+          const hit = specHit(p.x, p.y), k = hit ? specKey(hit) : null;
+          c.style.cursor = hit ? 'pointer' : 'crosshair';
+          if (k !== SPEC.hoverKey) { SPEC.hoverKey = k; specSync(); }
+        }
+      });
+      const end = e => { SPEC.dragging = false; SPEC.pending = null; try { c.releasePointerCapture(e.pointerId); } catch (_) {} };
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+      c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !SPEC.dragging && SPEC.hoverKey) { SPEC.hoverKey = null; specSync(); } });
+      c.addEventListener('keydown', e => {
+        const d = { ArrowLeft: -0.1, ArrowRight: 0.1, ArrowDown: -1, ArrowUp: 1 }[e.key];
+        if (d === undefined) return;
+        e.preventDefault();
+        const sl = $id('freqSlider'), v = Math.max(1, Math.min(SPEC_FMAX, Math.round((parseFloat(sl.value) + d) * 10) / 10)).toFixed(1);
+        sl.value = v; $id('freqNumber').value = v; scheduleSpectrumRecalc();
+      });
+    }
+
+    function renderHighlights() {
+      const top5Container = document.getElementById('top5ModesList');
+      top5Container.innerHTML = '';
+      gSortedModes.slice(0, 5).forEach((m, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'mode-chip';
+        chip.innerHTML = `<span style="color:var(--text-dim); font-size:0.68rem; font-weight:700;">#${idx+1}</span> <span class="chip-name">${m.name}</span> <span class="chip-fc">${m.fc.toFixed(2)} GHz</span>`;
+        chip.onclick = () => selectAndJumpToStudio(m.name);
+        top5Container.appendChild(chip);
+      });
+
+      const degenContainer = document.getElementById('degenerateClustersList');
+      degenContainer.innerHTML = '';
+      const clusters = identifyDegenerateClusters(gSortedModes);
+      if (!clusters.length) {
+        degenContainer.innerHTML = '<span style="font-size:0.75rem; color:var(--text-dim);">No degenerate modes detected within 10<sup>-6</sup> GHz.</span>';
+      } else {
+        clusters.forEach(grp => {
+          const names = grp.map(m => m.name).join(', ');
+          const fc = grp[0].fc.toFixed(2);
+          const chip = document.createElement('div');
+          chip.className = 'mode-chip';
+          chip.innerHTML = `<span class="chip-name">${names}</span> <span class="chip-fc">${fc} GHz</span> <span class="degen-tag">${grp.length}-fold</span>`;
+          chip.onclick = () => selectAndJumpToStudio(grp[0].name);
+          degenContainer.appendChild(chip);
+        });
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('modeTableBody');
+      tbody.innerHTML = '';
+
+      if (!gCurrentFilteredModes.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:22px; color:var(--text-dim);">No modes match filter criteria.</td></tr>`;
+        return;
+      }
+
+      gCurrentFilteredModes.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.dataset.mode = m.name;
+        if (gSelectedMode && m.name === gSelectedMode.name) {
+          tr.className = 'selected-row';
+        }
+
+        const isProp = m.status === "Propagating";
+        const statusClass = isProp ? 'propagating' : 'evanescent';
+
+        const betaAlphaStr = isProp 
+          ? `<span style="color:var(--indigo); font-weight:600;">&beta; = ${m.beta.toFixed(1)}</span>`
+          : `<span style="color:var(--rose); font-weight:600;">&alpha; = ${m.alpha.toFixed(1)}</span>`;
+
+        const lambdaGStr = isProp ? `${m.lambdaG.toFixed(1)}` : '<span style="color:var(--text-dim);">-</span>';
+        const vRatioStr = isProp ? `${(m.vp / 1e8).toFixed(2)} / ${(m.vg / 1e8).toFixed(2)}` : '<span style="color:var(--text-dim);">-</span>';
+        const zStr = isProp ? `${m.Z.toFixed(1)}` : '<span style="color:var(--text-dim);">-</span>';
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td style="font-weight:700; color:var(--indigo);">${m.name}</td>
+          <td><span style="color:${m.modeType === 'TE' ? 'var(--indigo)' : 'var(--violet)'}; font-weight:700;">${m.modeType}</span></td>
+          <td>(${m.m},${m.n})</td>
+          <td style="font-weight:700;">${m.fc.toFixed(3)}</td>
+          <td><span class="status-pill ${statusClass}">${m.status}</span></td>
+          <td>${betaAlphaStr}</td>
+          <td>${lambdaGStr}</td>
+          <td>${vRatioStr}</td>
+          <td>${zStr}</td>
+          <td>
+            <button class="btn-table-action" onclick="event.stopPropagation(); selectAndJumpToStudio('${m.name}')">
+              View EM Fields &rarr;
+            </button>
+          </td>
+        `;
+
+        tr.onclick = () => {
+          gSelectedMode = m;
+          renderTable();
+          updateStudioHeader();
+        };
+
+        tbody.appendChild(tr);
+      });
+      applyTableHighlight();
+    }
+
+    function selectAndJumpToStudio(modeName) {
+      const target = gSortedModes.find(m => m.name === modeName);
+      if (target) {
+        gSelectedMode = target;
+        updateStudioHeader();
+        renderTable();
+        switchAppPage('page2', document.getElementById('navBtnPage2'));
+      }
+    }
+
+    function populateStudioModeDropdown() {
+      const select = document.getElementById('selectStudioMode');
+      if (!select) return;
+      select.innerHTML = '';
+      gSortedModes.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = `${m.name} (${m.fc.toFixed(2)} GHz)`;
+        if (gSelectedMode && m.name === gSelectedMode.name) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function onStudioModeChange(name) {
+      const target = gSortedModes.find(m => m.name === name);
+      if (target) {
+        gSelectedMode = target;
+        updateStudioHeader();
+        renderTable();
+      }
+    }
+
+    function updateStudioHeader() {
+      if (!gSelectedMode) return;
+      updateReadouts(); updateLabBadge();
+      const badge = document.getElementById('studio3DOverlayBadge');
+      if (badge) badge.textContent = `${gSelectedMode.name} (fc = ${gSelectedMode.fc.toFixed(2)} GHz)`;
+
+      const isProp = gSelectedMode.status === "Propagating";
+      const formulaEl = document.getElementById('heroWaveFormula');
+      const speedEl = document.getElementById('heroWaveSpeed');
+
+      if (isProp) {
+        formulaEl.innerHTML = `&beta; = (2&pi;f&radic;&epsilon;r/c)&radic;(1 - (fc/f)&sup2;) = ${gSelectedMode.beta.toFixed(2)} rad/m | &lambda;g = ${gSelectedMode.lambdaG.toFixed(2)} mm | Z = ${gSelectedMode.Z.toFixed(1)} &Omega;`;
+        speedEl.innerHTML = `<span style="color:var(--teal);">Propagating Wave (vg = ${(gSelectedMode.vg / C_LIGHT).toFixed(2)}c)</span>`;
+      } else {
+        formulaEl.innerHTML = `&alpha; = (2&pi;f&radic;&epsilon;r/c)&radic;((fc/f)&sup2; - 1) = ${gSelectedMode.alpha.toFixed(2)} Np/m (Evanescent Decay e<sup>-&alpha;z</sup>)`;
+        speedEl.innerHTML = `<span style="color:var(--rose);">Evanescent Mode (Reactive Cutoff)</span>`;
+      }
+    }
+
+    function setHeroFieldType(type, btn) {
+      gHeroFieldType = type;
+      document.querySelectorAll('#btnHeroEH, #btnHeroE, #btnHeroH, #btnHeroSz').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleWaveAnimation() {
+      gAnimRunning = !gAnimRunning;
+      document.getElementById('animIcon').innerHTML = gAnimRunning ? '&#10074;&#10074;' : '&#9658;';
+      document.getElementById('animText').textContent = gAnimRunning ? 'Pause Wave' : 'Resume Wave';
+    }
+
+    /* ==========================================================================
+       6. REALISTIC BRUSHED COPPER 3D CAVITY & VIRIDIS RF FIELD ENGINE (PAGE 2)
+       ========================================================================== */
+    function startAnimationLoop() {
+      function loop() {
+        if (gAnimRunning) {
+          gAnimTime += 0.04;
+        }
+        stepLabAnimation();
+        const p2 = document.getElementById('page2');
+        if (p2 && p2.classList.contains('active')) { render3DCavity(); }
+        gAnimFrameId = requestAnimationFrame(loop);
+      }
+      if (gAnimFrameId) cancelAnimationFrame(gAnimFrameId);
+      gAnimFrameId = requestAnimationFrame(loop);
+    }
+
+    function render3DCavity() {
+      const canvas = document.getElementById('cavity3DCanvas');
+      if (!canvas) return;
+      const { ctx, w, h } = fitCanvas(canvas);
+      if (w < 40 || h < 40) return;
+      const dark = document.body.classList.contains('dark-mode');
+      ctx.fillStyle = dark ? '#0b0f19' : '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      if (!gSelectedMode) return;
+      const mode = gSelectedMode, m = mode.m, n = mode.n, isTE = mode.modeType === 'TE';
+      const A = gGeom.a, B = gGeom.b, L = GUIDE_L, hw = A / 2, hh = B / 2, hl = L / 2;
+      const cs = modeConsts(mode, A, B);
+      const prop = cs.prop;
+      const T = gHeroFieldType === 'H' ? Math.max(gOpacity, 0.8) : gOpacity;
+      const proj = makeProj(w, h);
+      const { az, el } = gCam;
+      const sa = Math.sin(az), ca = Math.cos(az), se = Math.sin(el), ce = Math.cos(el);
+      const nz2 = (nx, ny, nz) => ny * se + (-nx * sa + nz * ca) * ce;
+      const colE = prop ? (dark ? '#60a5fa' : '#2563eb') : (dark ? '#fb7185' : '#be123c');
+      const colH = dark ? '#fbbf24' : '#d97706';
+      const colJ = dark ? '#f472b6' : '#db2777';
+      const colS = dark ? '#34d399' : '#0d9488';
+      const phiT = gAnimTime * 3.5;
+      const showE = gHeroFieldType === 'EH' || gHeroFieldType === 'E';
+      const showH = gHeroFieldType === 'EH' || gHeroFieldType === 'H';
+      const prims = [];
+      const arrow = (p0, p1, col, alpha, lw) => {
+        const a = proj(...p0), b = proj(...p1);
+        prims.push({ d: a[2], fn: () => {
+          const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+          if (len < 1.2) return;
+          ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          const hs = Math.min(7, len * 0.45), ang = Math.atan2(dy, dx);
+          ctx.beginPath(); ctx.moveTo(b[0], b[1]);
+          ctx.lineTo(b[0] - hs * Math.cos(ang - 0.45), b[1] - hs * Math.sin(ang - 0.45));
+          ctx.lineTo(b[0] - hs * Math.cos(ang + 0.45), b[1] - hs * Math.sin(ang + 0.45));
+          ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        } });
+      };
+      const amax = fieldMax(mode, A, B);
+      const q = Math.min(A, B);
+      // ---- E-field volumetric arrows (royal blue / crimson when evanescent)
+      if (showE) {
+        const nx = Math.max(5, Math.min(11, 2 * m + 3)), ny = Math.max(3, Math.min(9, 2 * n + 3));
+        let nzN = prop ? Math.max(10, Math.min(28, Math.round(L / (2 * Math.PI / Math.max(cs.beta, 1e-6) / 5)))) : 12;
+        while (nx * ny * nzN > 1500 && nzN > 6) nzN--;
+        const evStep = prop ? 0 : Math.min(L / 12, 0.5 / cs.alpha), evN = prop ? nzN : Math.min(18, Math.ceil(4 / cs.alpha / evStep));
+        for (let k = 0; k < evN; k++) {
+          const z = prop ? -hl + (k + 0.5) / nzN * L : -hl + 0.3 + k * evStep;
+          const f = prop ? Math.cos(cs.beta * (z + hl) - phiT) : Math.exp(-cs.alpha * (z + hl)) * Math.cos(phiT * 0.6);
+          if (Math.abs(f) < 0.05) continue;
+          for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            const xn = (i + 0.5) / nx, yn = (j + 0.5) / ny;
+            const e = eField(mode, xn, yn, A, B);
+            const amp = Math.hypot(e.Ex, e.Ey) / amax;
+            if (amp < 0.06) continue;
+            const s = f * 0.42 * q * amp / Math.hypot(e.Ex, e.Ey);
+            const x = -hw + xn * A, y = -hh + yn * B;
+            arrow([x - e.Ex * s / 2, y - e.Ey * s / 2, z], [x + e.Ex * s / 2, y + e.Ey * s / 2, z], colE, Math.min(1, 0.45 + amp * Math.abs(f)), 1.6);
+          }
+        }
+      }
+      // ---- Poynting vector arrows along +z
+      if (gHeroFieldType === 'Sz' && prop) {
+        const nx = 7, ny = 4, nzN = 7;
+        for (let k = 0; k < nzN; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+          const xn = (i + 0.5) / nx, yn = (j + 0.5) / ny;
+          const e = eField(mode, xn, yn, A, B), amp = Math.hypot(e.Ex, e.Ey) / amax;
+          const z = -hl + (k + 0.5) / nzN * L, pulse = 0.5 + 0.5 * Math.cos(2 * (cs.beta * (z + hl) - phiT));
+          const len = 9 * amp * amp * (0.35 + pulse);
+          if (len < 0.8) continue;
+          arrow([-hw + xn * A, -hh + yn * B, z - len / 2], [-hw + xn * A, -hh + yn * B, z + len / 2], colS, 0.9, 1.7);
+        }
+      }
+      // ---- H-field: closed magnetic flux loops (contours of the in-plane stream function)
+      const hOutline = dark ? '#0b0f19' : '#451a03';
+      const drawHLoop = (pts3, closed, alpha, lw) => {
+        if (pts3.length < 5) return;
+        const mid = pts3[pts3.length >> 1][2];
+        prims.push({ d: mid, fn: () => {
+          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          const path = () => { ctx.beginPath(); pts3.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); if (closed) ctx.closePath(); };
+          path(); ctx.globalAlpha = alpha * 0.6; ctx.strokeStyle = hOutline; ctx.lineWidth = lw + 2.4; ctx.stroke();
+          path(); ctx.globalAlpha = alpha; ctx.strokeStyle = dark ? '#fde047' : '#f59e0b'; ctx.lineWidth = lw; ctx.stroke();
+          const N = pts3.length, idxs = closed ? [Math.floor(N * 0.25), Math.floor(N * 0.75)] : [N >> 1];
+          for (const i of idxs) {
+            const a0 = pts3[Math.max(0, i - 1)], b0 = pts3[Math.min(N - 1, i + 1)], ang = Math.atan2(b0[1] - a0[1], b0[0] - a0[0]);
+            const cx0 = pts3[i][0], cy0 = pts3[i][1], hs = 8;
+            ctx.beginPath(); ctx.moveTo(cx0 + hs * Math.cos(ang), cy0 + hs * Math.sin(ang));
+            ctx.lineTo(cx0 - hs * 0.7 * Math.cos(ang - 0.7), cy0 - hs * 0.7 * Math.sin(ang - 0.7));
+            ctx.lineTo(cx0 - hs * 0.7 * Math.cos(ang + 0.7), cy0 - hs * 0.7 * Math.sin(ang + 0.7)); ctx.closePath();
+            ctx.globalAlpha = alpha; ctx.fillStyle = dark ? '#fde047' : '#f59e0b'; ctx.fill();
+            ctx.lineWidth = 1; ctx.strokeStyle = hOutline; ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } });
+      };
+      if (showH && prop) {
+        if (isTE) {
+          // loops live in the (u, z) plane, u = x (m>=1) or y; centres travel with the wave
+          const useX = m >= 1, D = useX ? A : B, p = useX ? m : n, other = useX ? n : m;
+          const Acoef = cs.beta / (cs.kc * cs.kc), lg = 2 * Math.PI / cs.beta;
+          const levels = other === 0 ? [0.3, 0.7] : [0.2, 0.8];
+          const hf = (u, z, lev) => {
+            const th = p * Math.PI * u / D, ph = cs.beta * (z + hl) - phiT, oth = Math.cos(other * Math.PI * lev);
+            return [Acoef * (p * Math.PI / D) * Math.sin(th) * oth * Math.sin(ph), Math.cos(th) * oth * Math.cos(ph)];
+          };
+          const to3 = (u, z, lev) => useX ? proj(-hw + u, -hh + lev * B, z) : proj(-hw + lev * A, -hh + u, z);
+          const kmin = Math.floor((cs.beta * (-lg) - phiT) / Math.PI) - 1, kmax = Math.ceil((cs.beta * (L + lg) - phiT) / Math.PI) + 1;
+          for (const lev of levels) {
+            if (Math.abs(Math.cos(other * Math.PI * lev)) < 0.2) continue;
+            for (let j = 0; j < p; j++) for (let k = kmin; k <= kmax; k++) for (const lv of [0.35, 0.72]) {
+              const ph0 = k * Math.PI, t0 = Math.asin(lv), pts = [], NS = 22;
+              for (let i = 0; i <= NS; i++) { const t = t0 + (Math.PI - 2 * t0) * i / NS, d = Math.acos(Math.min(1, lv / Math.sin(t))); pts.push([D * (j + t / Math.PI) / p, ((ph0 + d) + phiT) / cs.beta - hl]); }
+              for (let i = NS; i >= 0; i--) { const t = t0 + (Math.PI - 2 * t0) * i / NS, d = Math.acos(Math.min(1, lv / Math.sin(t))); pts.push([D * (j + t / Math.PI) / p, ((ph0 - d) + phiT) / cs.beta - hl]); }
+              const mi = Math.floor(NS / 2), tu = pts[mi + 1][0] - pts[mi - 1][0], tz = pts[mi + 1][1] - pts[mi - 1][1];
+              const hv = hf(pts[mi][0], pts[mi][1], lev);
+              if (hv[0] * tu + hv[1] * tz < 0) pts.reverse();
+              // keep only the part of the loop that is inside the guide
+              let run = [];
+              const flush = () => { if (run.length > 5) drawHLoop(run.map(q2 => to3(q2[0], q2[1], lev)), run.length === pts.length, lv > 0.5 ? 0.95 : 0.8, lv > 0.5 ? 1.9 : 2.4); run = []; };
+              for (const q2 of pts) { if (q2[1] >= -hl && q2[1] <= hl) run.push(q2); else flush(); }
+              flush();
+            }
+          }
+        } else {
+          // TM: loops in transverse (x, y) planes, circulating around every lobe, flipping with cos(beta z - wt)
+          const nzN = m * n > 4 ? 5 : 8;
+          for (let kz = 0; kz < nzN; kz++) {
+            const z = -hl + (kz + 0.5) / nzN * L, fz = Math.cos(cs.beta * (z + hl) - phiT);
+            if (Math.abs(fz) < 0.15) continue;
+            for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) for (const lv of [0.4, 0.78]) {
+              const t0 = Math.asin(lv), NS = 20, pts = [];
+              const xy = (t, g) => [-hw + A * (i + t / Math.PI) / m, -hh + B * (j + g / Math.PI) / n];
+              for (let q2 = 0; q2 <= NS; q2++) { const t = t0 + (Math.PI - 2 * t0) * q2 / NS; pts.push(xy(t, Math.asin(lv / Math.sin(t)))); }
+              for (let q2 = NS; q2 >= 0; q2--) { const t = t0 + (Math.PI - 2 * t0) * q2 / NS; pts.push(xy(t, Math.PI - Math.asin(lv / Math.sin(t)))); }
+              const mi = Math.floor(NS / 2), tx = pts[mi + 1][0] - pts[mi - 1][0], ty = pts[mi + 1][1] - pts[mi - 1][1];
+              const xn = (pts[mi][0] + hw) / A, yn = (pts[mi][1] + hh) / B;
+              const Hx = (n / B) * Math.sin(m * Math.PI * xn) * Math.cos(n * Math.PI * yn) * fz, Hy = -(m / A) * Math.cos(m * Math.PI * xn) * Math.sin(n * Math.PI * yn) * fz;
+              if (Hx * tx + Hy * ty < 0) pts.reverse();
+              drawHLoop(pts.map(q2 => proj(q2[0], q2[1], z)), true, 0.35 + 0.6 * Math.abs(fz), lv > 0.6 ? 1.8 : 2.2);
+            }
+          }
+        }
+      } else if (showH && !prop) {
+        // evanescent: reactive H shown as faint, decaying transverse arrows near the entrance
+        for (let k = 0; k < 6; k++) {
+          const z = -hl + k * 5, dec = Math.exp(-cs.alpha * (z + hl));
+          if (dec < 0.05) break;
+          arrow([-hw * 0.6, 0, z], [hw * 0.6, 0, z], colH, 0.7 * dec, 1.4);
+        }
+      }
+      // ---- Wall surface currents Js = n x H (top & bottom inner walls)
+      if (gShowJs && prop && isTE) {
+        const Acoef = cs.beta / (cs.kc * cs.kc);
+        for (const side of [0, 1]) {
+          const yw = side ? hh : -hh, sgn = side ? -1 : 1;
+          for (let k = 0; k < 16; k++) for (let i = 0; i < 8; i++) {
+            const xn = (i + 0.5) / 8, z = -hl + (k + 0.5) / 16 * L, ph = cs.beta * (z + hl) - phiT;
+            const oth = side ? Math.cos(n * Math.PI) : 1;
+            const Hz = Math.cos(m * Math.PI * xn) * oth * Math.cos(ph);
+            const Hx = Acoef * (m * Math.PI / A) * Math.sin(m * Math.PI * xn) * oth * Math.sin(ph);
+            const jx = sgn * Hz, jz = -sgn * Hx, mg = Math.hypot(jx, jz);
+            if (mg < 0.12) continue;
+            const s = Math.min(5, 4 * mg) / mg, x = -hw + xn * A;
+            arrow([x - jx * s / 2, yw + (side ? -0.1 : 0.1), z - jz * s / 2], [x + jx * s / 2, yw + (side ? -0.1 : 0.1), z + jz * s / 2], colJ, 0.9, 1.6);
+          }
+        }
+      }
+      // ---- Walls
+      const walls = [
+        { n: [0, 1, 0], c: [[-hw, hh, -hl], [hw, hh, -hl], [hw, hh, hl], [-hw, hh, hl]] },
+        { n: [0, -1, 0], c: [[-hw, -hh, -hl], [hw, -hh, -hl], [hw, -hh, hl], [-hw, -hh, hl]] },
+        { n: [-1, 0, 0], c: [[-hw, -hh, -hl], [-hw, hh, -hl], [-hw, hh, hl], [-hw, -hh, hl]] },
+        { n: [1, 0, 0], c: [[hw, -hh, -hl], [hw, hh, -hl], [hw, hh, hl], [hw, -hh, hl]] }
+      ];
+      const drawWall = (wl, front) => {
+        const sgn = front ? 1 : -1;
+        const lit = Math.max(0, Math.min(1, 0.5 + 0.5 * (sgn * (wl.n[0] * -0.4 + wl.n[1] * 0.8 + wl.n[2] * 0.45))));
+        const r = Math.round(120 + 100 * lit), g = Math.round(53 + 85 * lit), b = Math.round(15 + 20 * lit);
+        const alpha = front ? 0.04 + 0.96 * (1 - T) : 0.08 + 0.7 * (1 - T);
+        const P = wl.c.map(c => proj(...c));
+        ctx.globalAlpha = alpha; ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.beginPath(); P.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(254,243,199,0.35)'; ctx.lineWidth = 0.8;
+        for (let s = 1; s < 6; s++) { const t = s / 6; ctx.beginPath();
+          ctx.moveTo(P[0][0] + (P[3][0] - P[0][0]) * t, P[0][1] + (P[3][1] - P[0][1]) * t);
+          ctx.lineTo(P[1][0] + (P[2][0] - P[1][0]) * t, P[1][1] + (P[2][1] - P[1][1]) * t); ctx.stroke(); }
+        ctx.globalAlpha = Math.max(0.35, alpha); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); P.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.closePath(); ctx.stroke();
+        ctx.globalAlpha = 1;
+      };
+      const drawFlange = (zz) => {
+        const o = 2.4, P = [[-hw - o, -hh - o], [hw + o, -hh - o], [hw + o, hh + o], [-hw - o, hh + o], [-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(c => proj(c[0], c[1], zz));
+        ctx.globalAlpha = 0.25 + 0.7 * (1 - T); ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        [0, 1, 2, 3].forEach((i) => i ? ctx.lineTo(P[i][0], P[i][1]) : ctx.moveTo(P[i][0], P[i][1])); ctx.closePath();
+        [4, 5, 6, 7].forEach((i) => i > 4 ? ctx.lineTo(P[i][0], P[i][1]) : ctx.moveTo(P[i][0], P[i][1])); ctx.closePath();
+        ctx.fill('evenodd'); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+      };
+      const flNear = proj(0, 0, hl)[2] > proj(0, 0, -hl)[2] ? hl : -hl;
+      walls.filter(wl => nz2(...wl.n) <= 0).forEach(wl => drawWall(wl, false));
+      drawFlange(-flNear);
+      // dielectric fill tint inside the bore (only when er > 1)
+      let fillA = 0, fillRGB = '99,102,241';
+      const fillQuad = (pts, a) => {
+        const Q = pts.map(c => proj(...c));
+        ctx.globalAlpha = a; ctx.fillStyle = `rgb(${fillRGB})`;
+        ctx.beginPath(); Q.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      };
+      if (gEpsR > 1.0005) {
+        const tt = clampN((gEpsR - 1) / 9, 0, 1);
+        fillRGB = `${Math.round(56 + 112 * tt)},${Math.round(189 - 104 * tt)},248`;
+        fillA = 0.09 + 0.2 * tt;
+        walls.filter(wl => nz2(...wl.n) <= 0).forEach(wl => fillQuad(wl.c, fillA));
+        fillQuad([[-hw, -hh, -flNear], [hw, -hh, -flNear], [hw, hh, -flNear], [-hw, hh, -flNear]], fillA);
+      }
+      prims.sort((a, b) => a.d - b.d).forEach(p => p.fn());
+      if (fillA > 0) fillQuad([[-hw, -hh, flNear], [hw, -hh, flNear], [hw, hh, flNear], [-hw, hh, flNear]], fillA * 0.55);
+      walls.filter(wl => nz2(...wl.n) > 0).forEach(wl => drawWall(wl, true));
+      drawFlange(flNear);
+      // ---- Dimension callouts
+      const dimLine = (p0, p1, text, col) => {
+        const a = proj(...p0), b = proj(...p1), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len * 5, ny = dx / len * 5;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        ctx.moveTo(a[0] - nx, a[1] - ny); ctx.lineTo(a[0] + nx, a[1] + ny);
+        ctx.moveTo(b[0] - nx, b[1] - ny); ctx.lineTo(b[0] + nx, b[1] + ny); ctx.stroke();
+        ctx.font = '700 11px JetBrains Mono, monospace';
+        const tw = ctx.measureText(text).width + 12, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        ctx.fillStyle = dark ? 'rgba(11,15,25,0.88)' : 'rgba(255,255,255,0.92)';
+        ctx.fillRect(mx - tw / 2, my - 10, tw, 20); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(mx - tw / 2, my - 10, tw, 20);
+        ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, mx, my + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      };
+      if (gShowDims) {
+        dimLine([-hw, -hh - 6, hl + 6], [hw, -hh - 6, hl + 6], `a = ${gTarget.a.toFixed(2)} mm`, dark ? '#818cf8' : '#4f46e5');
+        dimLine([hw + 6, -hh, hl + 6], [hw + 6, hh, hl + 6], `b = ${gTarget.b.toFixed(2)} mm`, dark ? '#c084fc' : '#7c3aed');
+        if (prop) {
+          const lg = 2 * Math.PI / cs.beta;
+          dimLine([-hw - 6, -hh - 6, -hl], [-hw - 6, -hh - 6, -hl + Math.min(lg, L)], `\u03BBg = ${lg.toFixed(2)} mm`, colS);
+        } else {
+          dimLine([-hw - 6, -hh - 6, -hl], [-hw - 6, -hh - 6, -hl + Math.min(1 / cs.alpha, L)], `1/\u03B1 = ${(1 / cs.alpha).toFixed(2)} mm`, colE);
+        }
+      }
+      const z0 = proj(0, -hh - 14, hl + 4), z1 = proj(0, -hh - 14, hl + 22);
+      ctx.strokeStyle = ctx.fillStyle = dark ? '#94a3b8' : '#475569'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(z0[0], z0[1]); ctx.lineTo(z1[0], z1[1]); ctx.stroke();
+      ctx.font = '600 10px JetBrains Mono, monospace'; ctx.fillText('+z', z1[0] + 4, z1[1] + 3);
+    }
+    function makeProj(w, h) {
+      const { az, el, zoom } = gCam;
+      const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+      const dist = 210, f = Math.min(w * 1.75, h * 2.7) * zoom * (w < 500 ? 1.3 : 1), cx = w / 2, cy = h / 2;
+      return (x, y, z) => {
+        const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+        const y2 = y * ce - z1 * se, z2 = y * se + z1 * ce;
+        const k = f / Math.max(20, dist - z2);
+        return [cx + x1 * k, cy - y2 * k, z2, k];
+      };
+    }
+    /* ==========================================================================
+       PARAMETRIC LAB STATE, PHYSICS HELPERS, CAMERA, RESET, DRAWER
+       ========================================================================== */
+    const GUIDE_L = 90;                       // modelled guide length (mm)
+    const CAM_DEFAULT = { az: 0.62, el: 0.38, zoom: 1 };
+    const gCam = { ...CAM_DEFAULT }, gCamT = { ...CAM_DEFAULT };
+    const gGeom = { a: 22.86, b: 10.16 };     // animated (displayed) geometry
+    const gTarget = { a: 22.86, b: 10.16 };   // live input values
+    let gOpacity = 0.55, gShowJs = false, gShowDims = true;
+    const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    function fitCanvas(c) {
+      const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3);
+      const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+      const bw = Math.round(w * d), bh = Math.round(h * d);
+      if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+      const ctx = c.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
+      return { ctx, w, h };
+    }
+    function modeConsts(mode, a, b) {
+      const kc = Math.PI * Math.hypot(mode.m / a, mode.n / b);
+      const k0 = 2 * Math.PI * gOperatingFreq * 1e9 * Math.sqrt(gEpsR) / C_LIGHT / 1000; // k = 2*pi*f*sqrt(er)/c (rad/mm)
+      const prop = k0 > kc;
+      return { kc, k0, prop, beta: prop ? Math.sqrt(k0 * k0 - kc * kc) : 0, alpha: prop ? 0 : Math.sqrt(kc * kc - k0 * k0) };
+    }
+    function eField(mode, xn, yn, a, b) {
+      const { m, n } = mode, cx = Math.cos(m * Math.PI * xn), sx = Math.sin(m * Math.PI * xn), cy = Math.cos(n * Math.PI * yn), sy = Math.sin(n * Math.PI * yn);
+      return mode.modeType === 'TE' ? { Ex: (n / b) * cx * sy, Ey: -(m / a) * sx * cy } : { Ex: -(m / a) * cx * sy, Ey: -(n / b) * sx * cy };
+    }
+    function fieldMax(mode, a, b, at) {
+      let mx = 1e-12;
+      for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) {
+        const e = eField(mode, (i + 0.5) / 14, (j + 0.5) / 14, a, b), v = Math.hypot(e.Ex, e.Ey);
+        if (v > mx) { mx = v; if (at) { at.xn = (i + 0.5) / 14; at.yn = (j + 0.5) / 14; } }
+      }
+      return mx;
+    }
+    function cutoffAdvice(mode) {
+      const q = 2 * gOperatingFreq * 1e9 * Math.sqrt(gEpsR) / C_LIGHT / 1000, a = gTarget.a, b = gTarget.b;
+      const ra = q * q - Math.pow(mode.n / b, 2), rb = q * q - Math.pow(mode.m / a, 2);
+      if (mode.m > 0 && ra > 0) return `Increase 'a' above ${(mode.m / Math.sqrt(ra)).toFixed(2)} mm to propagate`;
+      if (mode.n > 0 && rb > 0) return `Increase 'b' above ${(mode.n / Math.sqrt(rb)).toFixed(2)} mm to propagate`;
+      return `Raise f above ${mode.fc.toFixed(2)} GHz to propagate`;
+    }
+    function updateLabBadge() {
+      const el = document.getElementById('labBadge');
+      if (!el || !gSelectedMode) return;
+      const ev = gSelectedMode.status !== 'Propagating';
+      el.classList.toggle('evan', ev);
+      el.textContent = ev ? `EVANESCENT: ${cutoffAdvice(gSelectedMode)}` : `PROPAGATING: \u03BBg = ${gSelectedMode.lambdaG.toFixed(2)} mm`;
+    }
+    function updateReadouts() {
+      const m = gSelectedMode; if (!m) return;
+      const p = m.status === 'Propagating', set = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+      set('roFc', `${m.fc.toFixed(3)} GHz`);
+      set('roBeta', p ? `\u03B2 ${m.beta.toFixed(1)} rad/m` : `\u03B1 ${m.alpha.toFixed(1)} Np/m`);
+      set('roLg', p ? `${m.lambdaG.toFixed(2)} mm` : '\u2014');
+      set('roVp', p ? `${(m.vp / C_LIGHT).toFixed(3)}c` : '\u2014');
+      set('roVg', p ? `${(m.vg / C_LIGHT).toFixed(3)}c` : '\u2014');
+      set('roZ', p ? `${m.Z.toFixed(1)} \u03A9` : '\u2014');
+    }
+    function syncDimControls(skip) {
+      document.querySelectorAll('[data-dim]').forEach(el => {
+        if (el === skip) return;
+        const v = gTarget[el.dataset.dim];
+        el.value = el.type === 'range' ? v : v.toFixed(2);
+      });
+      document.querySelectorAll('[data-dim-out]').forEach(o => { o.textContent = gTarget[o.dataset.dimOut].toFixed(2); });
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    }
+    function setDim(which, val, srcEl) {
+      const v = parseFloat(val);
+      if (!isFinite(v) || v < 1) return;
+      if (srcEl && srcEl.type !== 'range') { document.getElementById(which === 'a' ? 'inputA' : 'inputB').value = val; }
+      else document.getElementById(which === 'a' ? 'inputA' : 'inputB').value = v.toFixed(2);
+      recalculate(srcEl);
+    }
+    function setDims(a, b, btn) {
+      document.getElementById('inputA').value = a; document.getElementById('inputB').value = b;
+      recalculate();
+      document.querySelectorAll('.lab-chips .filter-btn').forEach(x => x.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function setOpacity(v) { gOpacity = clampN(parseFloat(v) / 100, 0, 1); }
+    function toggleLayer(which, btn) {
+      if (which === 'js') gShowJs = !gShowJs; else gShowDims = !gShowDims;
+      btn.classList.toggle('active', which === 'js' ? gShowJs : gShowDims);
+    }
+    function camZoom(f) { gCamT.zoom = clampN(gCamT.zoom * f, 0.5, 3.4); }
+    function camReset() { Object.assign(gCamT, CAM_DEFAULT); }
+    function camView(v) {
+      if (v === 'front') Object.assign(gCamT, { az: 0, el: 0, zoom: 1.2 });
+      else if (v === 'side') Object.assign(gCamT, { az: Math.PI / 2, el: 0, zoom: 0.95 });
+      else Object.assign(gCamT, { az: 0, el: 1.45, zoom: 1.0 });
+    }
+    function stepLabAnimation() {
+      gGeom.a += (gTarget.a - gGeom.a) * 0.2; gGeom.b += (gTarget.b - gGeom.b) * 0.2;
+      if (Math.abs(gGeom.a - gTarget.a) < 0.005) gGeom.a = gTarget.a;
+      if (Math.abs(gGeom.b - gTarget.b) < 0.005) gGeom.b = gTarget.b;
+      for (const k of ['az', 'el', 'zoom']) gCam[k] += (gCamT[k] - gCam[k]) * 0.16;
+    }
+    function initLabInteraction() {
+      const c = document.getElementById('cavity3DCanvas'); if (!c) return;
+      const pts = new Map(); let pd = 0;
+      const pinch = () => { const v = [...pts.values()]; return v.length === 2 ? Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) : 0; };
+      c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pd = pinch(); });
+      c.addEventListener('pointermove', e => {
+        const p = pts.get(e.pointerId); if (!p) return;
+        if (pts.size === 1) {
+          gCam.az += (e.clientX - p[0]) * 0.008; gCamT.az = gCam.az;
+          gCam.el = clampN(gCam.el + (e.clientY - p[1]) * 0.008, -1.5, 1.5); gCamT.el = gCam.el;
+        }
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size === 2) { const d = pinch(); if (pd) camZoom(d / pd); pd = d; }
+      });
+      ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pts.delete(e.pointerId); pd = 0; }));
+      c.addEventListener('wheel', e => { e.preventDefault(); camZoom(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+      c.addEventListener('keydown', e => {
+        const k = { ArrowLeft: ['az', -0.1], ArrowRight: ['az', 0.1], ArrowUp: ['el', 0.1], ArrowDown: ['el', -0.1] }[e.key];
+        if (k) { e.preventDefault(); gCamT[k[0]] = clampN(gCamT[k[0]] + k[1], -1.5 * (k[0] === 'el') - 99 * (k[0] === 'az'), 1.5 * (k[0] === 'el') + 99 * (k[0] === 'az')); }
+        else if (e.key === '+' || e.key === '=') camZoom(1.15); else if (e.key === '-') camZoom(1 / 1.15);
+      });
+    }
+    function toggleDrawer(force) {
+      const open = typeof force === 'boolean' ? force : !document.body.classList.contains('drawer-open');
+      document.body.classList.toggle('drawer-open', open);
+      const b = document.getElementById('btnDrawer'); if (b) b.setAttribute('aria-expanded', String(open));
+    }
+    function resetDefaults(btn) {
+      gSelectedMode = null; gHeroFieldType = 'EH';
+      document.querySelectorAll('#btnHeroEH, #btnHeroE, #btnHeroH, #btnHeroSz').forEach(b => b.classList.toggle('active', b.id === 'btnHeroEH'));
+      gOpacity = 0.55; gShowJs = false; gShowDims = true;
+      document.getElementById('sliderOpacity').value = 55;
+      document.getElementById('btnJs').classList.remove('active'); document.getElementById('btnDims').classList.add('active');
+      camReset();
+      gAnimRunning = false; toggleWaveAnimation();
+      // restore Air / Vacuum (er = 1.00) before recalculating
+      gEpsR = 1.0; gMaterialKey = 'air';
+      $id('selectDielectric').value = 'air'; $id('inputEpsR').value = '1.00'; $id('inputEpsR').classList.remove('invalid');
+      SPEC.pinKey = null; SPEC.hoverKey = null; gSpecHL = [];
+      loadPreset('WR90', document.querySelector('.btn-preset'));
+      resetFilters();
+      const te = gSortedModes.find(x => x.name === 'TE10'); if (te) { gSelectedMode = te; populateStudioModeDropdown(); updateStudioHeader(); renderTable(); }
+      document.querySelectorAll('.btn-reset').forEach(b => { b.classList.add('done'); const o = b.dataset.l || (b.dataset.l = b.textContent); b.textContent = '\u2713 Defaults restored'; setTimeout(() => { b.classList.remove('done'); b.textContent = o; }, 1300); });
+    }
+    /* ==========================================================================
+       7. DSA STEP INSPECTOR & SEARCH VISUALIZER (PAGE 4)
+       ========================================================================== */
+    function renderDsaBars() {
+      const container = document.getElementById('dsaBarsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!gSortedModes.length) return;
+      const maxFc = Math.max(...gSortedModes.map(m => m.fc));
+
+      gSortedModes.forEach((m, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'dsa-bar';
+        const heightPct = Math.max(16, (m.fc / maxFc) * 100);
+        bar.style.height = `${heightPct}%`;
+        bar.id = `dsaBar-${idx}`;
+        bar.title = `${m.name} | fc = ${m.fc.toFixed(3)} GHz`;
+
+        bar.innerHTML = `
+          <span class="bar-fc">${m.fc.toFixed(1)}</span>
+          <span class="bar-name">${m.name}</span>
+        `;
+
+        bar.onclick = () => {
+          gSelectedMode = m;
+          updateStudioHeader();
+          inspectBinarySearchTarget(m.fc);
+        };
+
+        container.appendChild(bar);
+      });
+    }
+
+    function inspectBinarySearchTarget(targetFc) {
+      const idx = binarySearchLowerBound(gSortedModes, targetFc);
+      document.querySelectorAll('.dsa-bar').forEach(b => {
+        b.classList.remove('highlight-mid');
+      });
+
+      const targetBar = document.getElementById(`dsaBar-${idx}`);
+      if (targetBar) targetBar.classList.add('highlight-mid');
+
+      document.getElementById('dsaStepLog').innerHTML = `
+        <strong>Binary Search Probe:</strong> Target cutoff = <strong>${targetFc.toFixed(3)} GHz</strong><br>
+        Lower-bound index found = <strong>[${idx}]</strong> (${gSortedModes[idx] ? gSortedModes[idx].name : 'N/A'}).<br>
+        Completed in <strong>&le; ${Math.ceil(Math.log2(gSortedModes.length))} comparisons</strong> [O(log N)].
+      `;
+    }
+
+    function animateMergeSortVisualizer() {
+      document.getElementById('dsaStepLog').innerHTML = `
+        <strong>Merge Sort Execution Trace:</strong> Recursive divide step partitioned ${gSortedModes.length} modes, 
+        then merged stably in <strong>O(N log N)</strong> time with <strong>${gComparisonCount} comparisons</strong>.
+      `;
+      document.querySelectorAll('.dsa-bar').forEach((bar, i) => {
+        setTimeout(() => {
+          bar.classList.add('highlight-mid');
+          setTimeout(() => bar.classList.remove('highlight-mid'), 300);
+        }, i * 35);
+      });
+    }
+
+    function stepBinarySearchProbe() {
+      const randomMode = gSortedModes[Math.floor(Math.random() * gSortedModes.length)];
+      if (randomMode) {
+        inspectBinarySearchTarget(randomMode.fc);
+      }
+    }
+
+    /* ==========================================================================
+       8. TABLE SEARCH & FILTERING (PAGE 1)
+       ========================================================================== */
+    function filterTable() {
+      const query = document.getElementById('searchName').value.trim().toUpperCase();
+      if (!query) {
+        gCurrentFilteredModes = gSortedModes.slice();
+      } else {
+        gCurrentFilteredModes = gSortedModes.filter(m => m.name.includes(query));
+      }
+      renderTable();
+    }
+
+    function applyThresholdFilter() {
+      const val = parseFloat(document.getElementById('filterTargetFc').value);
+      if (isNaN(val)) {
+        gCurrentFilteredModes = gSortedModes.slice();
+      } else {
+        const idx = binarySearchLowerBound(gSortedModes, val);
+        gCurrentFilteredModes = gSortedModes.slice(0, idx);
+      }
+      renderTable();
+    }
+
+    function applyRangeFilter() {
+      let low = parseFloat(document.getElementById('filterLowFc').value);
+      let high = parseFloat(document.getElementById('filterHighFc').value);
+
+      if (isNaN(low) && isNaN(high)) {
+        gCurrentFilteredModes = gSortedModes.slice();
+      } else {
+        if (isNaN(low)) low = 0;
+        if (isNaN(high)) high = 1e6;
+        if (low > high) { const temp = low; low = high; high = temp; }
+        
+        const start = binarySearchLowerBound(gSortedModes, low);
+        const end = binarySearchUpperBound(gSortedModes, high);
+        gCurrentFilteredModes = gSortedModes.slice(start, end);
+      }
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchName').value = '';
+      document.getElementById('filterTargetFc').value = '';
+      document.getElementById('filterLowFc').value = '';
+      document.getElementById('filterHighFc').value = '';
+      gCurrentFilteredModes = gSortedModes.slice();
+      renderTable();
+    }
+
+    function exportCSV() {
+      if (!gSortedModes.length) return;
+      let csv = `# Dielectric: ${getMediumName()}, epsilon_r = ${gEpsR.toFixed(2)}\n`;
+      csv += "Rank,Mode,Type,m,n,fc_GHz,Status,beta_rad_m,alpha_Np_m,lambdaG_mm,vp_m_s,vg_m_s,Z_Ohms\n";
+      gSortedModes.forEach((m, idx) => {
+        const beta = m.beta !== null ? m.beta.toFixed(4) : "0.0";
+        const alpha = m.alpha !== null ? m.alpha.toFixed(4) : "0.0";
+        const lg = m.lambdaG !== null ? m.lambdaG.toFixed(4) : "N/A";
+        const vp = m.vp !== null ? m.vp.toFixed(4) : "N/A";
+        const vg = m.vg !== null ? m.vg.toFixed(4) : "N/A";
+        const z = m.Z !== null ? m.Z.toFixed(4) : "N/A";
+        csv += `${idx + 1},${m.name},${m.modeType},${m.m},${m.n},${m.fc.toFixed(4)},${m.status},${beta},${alpha},${lg},${vp},${vg},${z}\n`;
+      });
+
+      const uri = encodeURI("data:text/csv;charset=utf-8," + csv);
+      const link = document.createElement("a");
+      link.href = uri;
+      link.download = `waveguide_modes_${gOperatingFreq}GHz.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    /* ==========================================================================
+       9. PRINT-READY LAB REPORT GENERATOR
+       ========================================================================== */
+    function openPrintLabReport() {
+      const aMm = parseFloat(document.getElementById('inputA').value);
+      const bMm = parseFloat(document.getElementById('inputB').value);
+      const dom = gSortedModes[0];
+      const propModes = gSortedModes.filter(m => m.status === "Propagating");
+
+      const nIdx = Math.sqrt(gEpsR), c2e = (C_LIGHT * C_LIGHT) / gEpsR;
+      let maxErr = 0; propModes.forEach(m => { maxErr = Math.max(maxErr, Math.abs(m.vp * m.vg - c2e) / c2e); });
+      const reportWin = window.open('', '_blank');
+      let tableRows = '';
+      gSortedModes.forEach((m, i) => {
+        const isP = m.status === "Propagating";
+        tableRows += `
+          <tr>
+            <td>${i+1}</td>
+            <td><strong>${m.name}</strong></td>
+            <td>${m.modeType}</td>
+            <td>(${m.m},${m.n})</td>
+            <td>${m.fc.toFixed(4)}</td>
+            <td>${m.status}</td>
+            <td>${isP ? m.beta.toFixed(2) : '-'}</td>
+            <td>${isP ? m.lambdaG.toFixed(2) : '-'}</td>
+            <td>${isP ? (m.vp/1e8).toFixed(2) : '-'}</td>
+            <td>${isP ? (m.vg/1e8).toFixed(2) : '-'}</td>
+            <td>${isP ? m.Z.toFixed(1) : '-'}</td>
+          </tr>
+        `;
+      });
+
+      reportWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Lab Report - Rectangular Waveguide Propagation | ECT 307</title>
+          <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #0f172a; padding: 32px; background: #ffffff; }
+            h1 { font-size: 1.45rem; margin-bottom: 4px; color: #4f46e5; }
+            p { font-size: 0.85rem; color: #475569; margin-bottom: 20px; }
+            .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 0.85rem; line-height: 1.6; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+            @media print { button { display: none; } }
+          </style>
+        </head>
+        <body>
+          <button onclick="window.print()" style="padding: 10px 22px; font-weight: bold; background: #4f46e5; color: #fff; border: none; border-radius: 6px; margin-bottom: 20px; cursor: pointer;">Print Lab Report / Save as PDF</button>
+          <h1>Indian Institute of Information Technology Kota</h1>
+          <p>ECT 307: Microwave Engineering &bull; Precision Rectangular Waveguide Propagation & DSA Report</p>
+          <div class="meta-box">
+            <strong>Waveguide Dimensions:</strong> a = ${aMm.toFixed(2)} mm, b = ${bMm.toFixed(2)} mm | <strong>Operating Frequency:</strong> f = ${gOperatingFreq.toFixed(2)} GHz<br>
+            <strong>Dielectric Fill:</strong> ${getMediumName()} (&epsilon;<sub>r</sub> = ${gEpsR.toFixed(2)}, &mu;<sub>r</sub> = 1) | v = c/&radic;&epsilon;<sub>r</sub> = ${(C_LIGHT / nIdx / 1e8).toFixed(3)} &times; 10<sup>8</sup> m/s | &eta; = &eta;<sub>0</sub>/&radic;&epsilon;<sub>r</sub> = ${(ETA_0 / nIdx).toFixed(2)} &Omega;<br>
+            <strong>Dominant Mode:</strong> ${dom.name} (fc = ${dom.fc.toFixed(4)} GHz) | <strong>Propagating Modes:</strong> ${propModes.length} / ${gSortedModes.length}<br>
+            <strong>Cutoff:</strong> fc = c / (2&radic;&epsilon;<sub>r</sub>) &middot; &radic;((m/a)&sup2; + (n/b)&sup2;)<br>
+            <strong>Relativistic Check:</strong> vp &times; vg = c&sup2;/&epsilon;<sub>r</sub> = ${(c2e / 1e16).toFixed(4)} &times; 10<sup>16</sup> m&sup2;/s&sup2; verified (max error ${(maxErr * 100).toFixed(4)}%).
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Mode</th><th>Type</th><th>(m,n)</th><th>fc (GHz)</th><th>Status</th><th>&beta; (rad/m)</th><th>&lambda;g (mm)</th><th>vp (&times;10<sup>8</sup> m/s)</th><th>vg (&times;10<sup>8</sup> m/s)</th><th>Z (&Omega;)</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        <\/body>
+        <\/html>
+      `);
+      reportWin.document.close();
+    }
+
+    /* ==========================================================================
+       10. DISPERSION & IMPEDANCE PLOTS (REFINED SCIENTIFIC STYLING)
+       ========================================================================== */
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.body.classList.contains('dark-mode');
+      const sampleModes = gSortedModes.slice(0, 6);
+      const fMin = 1.0;
+      const fMax = 40.0;
+      const steps = 75;
+      const nIdx = Math.sqrt(gEpsR);                       // sqrt(er)
+      const medTxt = gEpsR > 1.0005;
+      const dSub = $id('dispSubtitle'), iSub = $id('impSubtitle');
+      if (dSub) dSub.innerHTML = medTxt ? `&beta; vs. Frequency with Dielectric Light Line (k = k0&radic;&epsilon;r) &bull; ${getMediumName()}, &epsilon;r = ${gEpsR.toFixed(2)}` : '&beta; vs. Frequency with Light Line (k0)';
+      if (iSub) iSub.innerHTML = `Asymptotic convergence to &eta; = &eta;<sub>0</sub>/&radic;&epsilon;r = ${(ETA_0 / nIdx).toFixed(2)} &Omega; &bull; ${getMediumName()}, &epsilon;r = ${gEpsR.toFixed(2)}`;
+      const fPoints = [];
+      for (let i = 0; i <= steps; i++) {
+        fPoints.push(fMin + (i / steps) * (fMax - fMin));
+      }
+
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : '#e2e8f0';
+      const labelColor = isDark ? '#94a3b8' : '#475569';
+      const tickColor = isDark ? '#64748b' : '#64748b';
+
+      // 1. Dispersion Diagram (Indigo, Teal, Amber, Violet)
+      const colors = isDark 
+        ? ['#818cf8', '#2dd4bf', '#fbbf24', '#c084fc', '#f472b6', '#38bdf8']
+        : ['#4f46e5', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#2563eb'];
+
+      const dispersionDatasets = sampleModes.map((m, idx) => {
+        const data = fPoints.map(f => {
+          if (f < m.fc) return null;
+          const ratio = m.fc / f;
+          const g = Math.sqrt(1.0 - Math.pow(ratio, 2));
+          const beta = ((2 * Math.PI * f * 1e9 * nIdx) / C_LIGHT) * g;
+          return { x: f, y: beta };
+        });
+        return {
+          label: `${m.name} (${m.fc.toFixed(1)}G)`,
+          data: data,
+          borderColor: colors[idx % colors.length],
+          backgroundColor: 'transparent',
+          borderWidth: 2.2,
+          tension: 0.2,
+          pointRadius: 0
+        };
+      });
+
+      dispersionDatasets.push({
+        label: medTxt ? 'Dielectric Light Line (k = k0\u221A\u03B5r)' : 'Light Line (k0)',
+        data: fPoints.map(f => ({ x: f, y: ((2 * Math.PI * f * 1e9 * nIdx) / C_LIGHT) })),
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.4)' : '#94a3b8',
+        borderDash: [5, 5],
+        borderWidth: 1.6,
+        pointRadius: 0
+      });
+
+      const maxK0 = (2 * Math.PI * fMax * 1e9 * nIdx) / C_LIGHT;
+      dispersionDatasets.push({
+        label: `f = ${gOperatingFreq.toFixed(1)} GHz`,
+        data: [{ x: gOperatingFreq, y: 0 }, { x: gOperatingFreq, y: maxK0 }],
+        borderColor: '#be123c',
+        borderDash: [4, 4],
+        borderWidth: 1.8,
+        pointRadius: 0
+      });
+
+      const ctxDisp = document.getElementById('dispersionChart').getContext('2d');
+      if (gDispersionChart) gDispersionChart.destroy();
+      gDispersionChart = new Chart(ctxDisp, {
+        type: 'line',
+        data: { datasets: dispersionDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 3),
+          plugins: { 
+            legend: { 
+              labels: { color: labelColor, font: { size: 10, family: 'Inter', weight: 600 } } 
+            } 
+          },
+          scales: {
+            x: { 
+              type: 'linear', 
+              title: { display: true, text: 'Frequency f (GHz)', color: labelColor, font: { weight: 700 } }, 
+              grid: { color: gridColor }, 
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono' } } 
+            },
+            y: { 
+              title: { display: true, text: 'Phase Constant \u03B2 (rad/m)', color: labelColor, font: { weight: 700 } }, 
+              grid: { color: gridColor }, 
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono' } } 
+            }
+          }
+        }
+      });
+
+      // 2. Wave Impedance vs Frequency
+      const domMode = gSortedModes[0];
+      const tmMode = gSortedModes.find(m => m.modeType === "TM") || gSortedModes[gSortedModes.length - 1];
+
+      const zTeData = fPoints.map(f => {
+        if (!domMode || f <= domMode.fc) return null;
+        const g = Math.sqrt(1 - Math.pow(domMode.fc / f, 2));
+        return { x: f, y: Math.min(1500, (ETA_0 / nIdx) / g) };
+      });
+
+      const zTmData = fPoints.map(f => {
+        if (!tmMode || f <= tmMode.fc) return null;
+        const g = Math.sqrt(1 - Math.pow(tmMode.fc / f, 2));
+        return { x: f, y: (ETA_0 / nIdx) * g };
+      });
+
+      const ctxImp = document.getElementById('impedanceChart').getContext('2d');
+      if (gImpedanceChart) gImpedanceChart.destroy();
+      gImpedanceChart = new Chart(ctxImp, {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: `Z_TE (${domMode ? domMode.name : 'TE'})`, data: zTeData, borderColor: '#4f46e5', borderWidth: 2.2, tension: 0.2, pointRadius: 0 },
+            { label: `Z_TM (${tmMode ? tmMode.name : 'TM'})`, data: zTmData, borderColor: '#7c3aed', borderWidth: 2.2, tension: 0.2, pointRadius: 0 },
+            { label: `\u03B7 = \u03B70/\u221A\u03B5r = ${(ETA_0 / nIdx).toFixed(2)} \u03A9`, data: fPoints.map(f => ({ x: f, y: ETA_0 / nIdx })), borderColor: '#94a3b8', borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0 },
+            { label: `f = ${gOperatingFreq.toFixed(1)} GHz`, data: [{ x: gOperatingFreq, y: 0 }, { x: gOperatingFreq, y: 1200 }], borderColor: '#be123c', borderDash: [4, 4], borderWidth: 1.8, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 3),
+          plugins: { 
+            legend: { 
+              labels: { color: labelColor, font: { size: 10, family: 'Inter', weight: 600 } } 
+            } 
+          },
+          scales: {
+            x: { 
+              type: 'linear', 
+              title: { display: true, text: 'Frequency f (GHz)', color: labelColor, font: { weight: 700 } }, 
+              grid: { color: gridColor }, 
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono' } } 
+            },
+            y: { 
+              title: { display: true, text: 'Wave Impedance Z (\u03A9)', color: labelColor, font: { weight: 700 } }, 
+              grid: { color: gridColor }, 
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono' } }, 
+              max: 1200 
+            }
+          }
+        }
+      });
+    }
+
+    /* ==========================================================================
+       11. EVENT HANDLERS & BOOT
+       ========================================================================== */
+    function loadPreset(key, btn) {
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+      const conf = PRESETS[key];
+      if (!conf) return;
+
+      document.getElementById('inputA').value = conf.a;
+      document.getElementById('inputB').value = conf.b;
+      document.getElementById('inputMMax').value = conf.mMax;
+      document.getElementById('inputNMax').value = conf.nMax;
+      document.getElementById('freqSlider').value = conf.f;
+      document.getElementById('freqNumber').value = conf.f.toFixed(1);
+
+      if (btn) btn.classList.add('active');
+      recalculate();
+    }
+
+    function onParameterChange() {
+      recalculate();
+    }
+
+    function onFreqSlider(val) {
+      document.getElementById('freqNumber').value = parseFloat(val).toFixed(1);
+      recalculate();
+    }
+
+    function onFreqNumber(val) {
+      const f = parseFloat(val);
+      if (!isNaN(f) && f >= 1.0 && f <= 40.0) {
+        document.getElementById('freqSlider').value = f;
+        recalculate();
+      }
+    }
+
+    // Auto-boot on load
+    window.addEventListener('DOMContentLoaded', () => {
+      recalculate();
+      Object.assign(gGeom, gTarget);
+      initLabInteraction();
+      initSpectrumInteraction();
+      startAnimationLoop();
+      const stage = document.getElementById('spectrumStage');
+      if (stage && window.ResizeObserver) new ResizeObserver(() => updateSpectrumRuler()).observe(stage);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateSpectrumRuler());
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => { render3DCavity(); [gDispersionChart, gImpedanceChart].forEach(c => c && c.resize()); });
+        document.querySelectorAll('.canvas-body, .chart-box').forEach(el => ro.observe(el));
+      }
+      const hdr = document.querySelector('header.app-header');
+      const setHdr = () => document.documentElement.style.setProperty('--header-h', hdr.offsetHeight + 'px');
+      setHdr(); if (window.ResizeObserver) new ResizeObserver(setHdr).observe(hdr);
+      window.addEventListener('resize', () => { if (window.innerWidth > 1024) toggleDrawer(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false); });
+    });
+  </script>
+</body>
+</html>
