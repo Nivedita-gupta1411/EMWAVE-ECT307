@@ -1602,6 +1602,19 @@
       .readout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .spectrum-ruler-card { padding: 14px 12px; }
     }
+    /* ---- Tablet fixes: drawer available up to 1024px, 2-col KPIs on tablets ---- */
+    @media (max-width: 1024px) {
+      .drawer-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 7px 12px; font-size: 0.78rem; white-space: nowrap; }
+      .drawer-close { display: inline-flex; }
+      .drawer-backdrop { position: fixed; inset: 0; z-index: 990; background: rgba(15, 23, 42, 0.4); }
+      body.drawer-open .drawer-backdrop { display: block; }
+      aside.control-sidebar { z-index: 1000; height: 100vh; height: 100dvh; bottom: auto; }
+      body.drawer-open { overflow: hidden; }
+    }
+    @media (min-width: 601px) and (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
   </style>
 </head>
 <body>
